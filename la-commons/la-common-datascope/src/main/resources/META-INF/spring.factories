@@ -1,0 +1,5 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  com.kylin.common.datascope.service.AwaitUserService,\
+  com.kylin.common.datascope.aspect.DataScopeAspect
+
+  

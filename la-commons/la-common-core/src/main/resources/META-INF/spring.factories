@@ -1,0 +1,9 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  com.kylin.common.core.util.SpringUtils,\
+  com.kylin.common.core.interceptor.ApiInterceptor,\
+  com.kylin.common.core.config.MybatisPlusConfig,\
+  com.kylin.common.core.mybatis.handlers.MybatisPlusMetaObjectHandler,\
+  com.kylin.common.core.config.WebConfig,\
+  com.kylin.common.core.exception.ExceptionHandlerAdvice
+
+  

@@ -1,0 +1,5 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  com.kylin.common.redis.configure.RedisConfig,\
+  com.kylin.common.redis.service.RedisService
+
+  

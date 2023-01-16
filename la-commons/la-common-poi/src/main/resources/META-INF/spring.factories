@@ -1,0 +1,5 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+    com.kylin.common.poi.configure.DefaultPoiConfigure,\
+    com.kylin.common.poi.excel.handler.ExcelDictHandler
+
+  

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <parent>
+        <groupId>com.kylin</groupId>
+        <artifactId>la-parent</artifactId>
+        <version>2.6.0</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>la-commons</artifactId>
+    <packaging>pom</packaging>
+    <description>la-commons通用模块</description>
+
+    <modules>
+        <module>la-common-core</module>
+        <module>la-common-redis</module>
+        <module>la-common-utils</module>
+        <module>la-common-elasticsearch</module>
+        <module>la-common-kafka</module>
+        <module>la-common-mongodb</module>
+        <module>la-common-swagger</module>
+
+        <!-- 依赖api-->
+        <module>la-common-security</module>
+<!--        <module>la-common-datascope</module>-->
+        <module>la-common-log</module>
+        <module>la-common-poi</module>
+        <module>la-common-weixin</module>
+    </modules>
+
+    <dependencies>
+        <!-- lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.8.1</version>
+                <configuration>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                    <encoding>${project.build.sourceEncoding}</encoding>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

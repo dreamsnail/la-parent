@@ -1,0 +1,3 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  com.kylin.common.log.configure.DefaultLogConfigure,\
+  com.kylin.common.log.aspect.LogAspect
