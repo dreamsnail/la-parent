@@ -5,6 +5,7 @@ import com.kylin.common.core.beans.GlobalResultCode;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.util.SpringUtils;
 import com.kylin.common.redis.service.RedisService;
+import com.kylin.common.security.config.LoginProperties;
 import com.kylin.common.security.config.SecurityProperties;
 import com.kylin.common.security.domain.ClaimsInfo;
 import com.kylin.common.security.domain.LoginUser;
@@ -17,6 +18,7 @@ import com.kylin.common.security.token.CustomAuthenticationToken;
 import com.kylin.common.security.util.JwtUtils;
 import com.kylin.common.security.util.ResponseUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.authentication.LockedException;
@@ -34,6 +36,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.HashMap;
+import java.util.Objects;
 
 /**
  * 自定义认证过滤器
@@ -67,7 +70,8 @@ public class JwtLoginAuthenticationFilter extends AbstractAuthenticationProcessi
     public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response) throws AuthenticationException, IOException, ServletException {
 
         // 1.是否开启验证码校验功能
-        if(securityProperties.isEnableCaptcha()) {
+        LoginProperties loginProperties = getLoginProperties(request);
+        if(loginProperties.isEnableCaptcha()) {
             // 获取检验参数
             String captcha = ServletRequestUtils.getStringParameter(request, "captcha");
             String uuid = ServletRequestUtils.getStringParameter(request, "uuid");
@@ -87,24 +91,19 @@ public class JwtLoginAuthenticationFilter extends AbstractAuthenticationProcessi
      */
     @Override
     protected void successfulAuthentication(HttpServletRequest request, HttpServletResponse response, FilterChain chain, Authentication auth) {
-        LoginUser user = (LoginUser) auth.getPrincipal();
-        ClaimsInfo claims = new ClaimsInfo(user.getUserId(), user.getAccountType());
-
         // 根据授权模式获取过期时间等
-        String grantType = request.getParameter("grant_type");
-        LoginHandler loginHandler = loginHandlerFactory.getLoginHandler(grantType);
-        long expireTimes = loginHandler.getExpireTimes();
+        LoginProperties loginProperties = getLoginProperties(request);
+
+        LoginUser user = (LoginUser) auth.getPrincipal();
+        ClaimsInfo claims = new ClaimsInfo(user.getUserId(), loginProperties.getLoginType());
 
         // 生成token
-        String token = JwtUtils.createJwt(JSON.toJSONString(claims), expireTimes);
+        String token = JwtUtils.createJwt(JSON.toJSONString(claims), loginProperties.getExpireTimes() * 1000);
         HashMap<String, Object> map = new HashMap<>(4);
         map.put("access_token",token);
-        map.put("expires_time", expireTimes);
+        map.put("expires_time", loginProperties.getExpireTimes() * 1000);
         map.put("refresh_token","");
 
-
-
-        // todo 过期时间
 
         // 将用户信息放入缓存，以便在权限认证的时候可以获取权限信息
         RedisService redisService = SpringUtils.getBean(RedisService.class);
@@ -147,4 +146,24 @@ public class JwtLoginAuthenticationFilter extends AbstractAuthenticationProcessi
         authRequest.setDetails(this.authenticationDetailsSource.buildDetails(request));
     }
 
+    /** 获取登录配置 */
+    private LoginProperties getLoginProperties(HttpServletRequest request) {
+        // 先根据个性化配置来，如果个性化配置没有则获取全局的配置
+        String grantType = request.getParameter("grant_type");
+        LoginHandler loginHandler = loginHandlerFactory.getLoginHandler(grantType);
+        LoginProperties loginProperties = loginHandler.getLoginProperties();
+        if(Objects.isNull(loginProperties.isEnableCaptcha())) {
+            loginProperties.setEnableCaptcha(securityProperties.getLogin().isEnableCaptcha());
+        }
+        if(StringUtils.isBlank(loginProperties.getLoginType())) {
+            loginProperties.setLoginType(securityProperties.getLogin().getLoginType());
+        }
+        if(Objects.isNull(loginProperties.getExpireTimes())) {
+            loginProperties.setExpireTimes(securityProperties.getLogin().getExpireTimes());
+        }
+        if(Objects.isNull(loginProperties.getRefreshTokenTimes())) {
+            loginProperties.setRefreshTokenTimes(securityProperties.getLogin().getRefreshTokenTimes());
+        }
+        return loginProperties;
+    }
 }

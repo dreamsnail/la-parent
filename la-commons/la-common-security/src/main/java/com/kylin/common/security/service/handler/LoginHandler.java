@@ -1,7 +1,7 @@
 package com.kylin.common.security.service.handler;
 
+import com.kylin.common.security.config.LoginProperties;
 import com.kylin.common.security.domain.LoginUser;
-import lombok.Data;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -44,14 +44,18 @@ public interface LoginHandler {
       * @author wuhao
       * @since 2.6.0 - 2023/1/31
       */
-     default long getExpireTimes(){
+     @Deprecated
+     default long getExpireTimes() {
          return 0;
      }
 
-
-     @Data
-     class LoginParams {
-         private long expireTimes;
-         private long refreshTokenTimes;
+     /**
+      * 获取个性化登录配置
+      * @return
+      * @author wuhao
+      * @since 2.6.0 - 2023/2/4
+      */
+     default LoginProperties getLoginProperties() {
+         return new LoginProperties();
      }
 }

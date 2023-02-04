@@ -16,7 +16,12 @@ import java.util.List;
 public class SecurityProperties {
 
     /** 开启验证码校验功能 */
+    @Deprecated
     private boolean enableCaptcha = false;
 
+    /** 登录相关参数配置 */
+    private LoginProperties login;
+
+    /** 需要忽略安全认证地址集合 */
     private List<String> ignoreUrls = new ArrayList<>();
 }

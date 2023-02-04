@@ -42,7 +42,7 @@ import java.util.List;
 @EnableGlobalMethodSecurity(prePostEnabled = true)
 // 演示
 @Import({DemoPasswordLoginHandler.class, LoginHandlerFactory.class})
-@EnableConfigurationProperties(SecurityProperties.class)
+@EnableConfigurationProperties({SecurityProperties.class, LoginProperties.class})
 public class SecurityConfig {
 
     @NonNull
@@ -86,10 +86,6 @@ public class SecurityConfig {
 ////                .httpBasic();
 
         List<String> ignoreUrls = securityProperties.getIgnoreUrls();
-//        ignoreUrls.addAll(new String[] {"/doc.html","/webjars/**","/img.icons/**","/swagger-resources/**","*.js","/v2/api-docs"})
-
-                ;
-        String[] ss = new String[2];
         http
                 // 关闭csrf
                 .csrf().disable()

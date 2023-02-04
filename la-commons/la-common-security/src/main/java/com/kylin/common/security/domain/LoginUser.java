@@ -9,10 +9,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -69,10 +66,14 @@ public class LoginUser implements UserDetails {
         if (authorities!=null){
             return authorities;
         }
+        authorities = new ArrayList<>();
         // 权限
-        authorities = permissions.stream().map(SimpleGrantedAuthority::new).collect(Collectors.toList());
+        if(permissions != null && permissions.size() > 0) {
+            authorities.addAll(permissions.stream().map(SimpleGrantedAuthority::new).collect(Collectors.toList()));
+        }
+
         // 角色
-        if(!Objects.isNull(roles)) {
+        if(!Objects.isNull(roles) && roles.size() > 0) {
             authorities.addAll(roles.stream().map(SimpleGrantedAuthority::new).collect(Collectors.toList()));
         }
         return authorities;
