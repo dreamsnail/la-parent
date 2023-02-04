@@ -6,7 +6,7 @@ org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
   com.kylin.common.security.service.PermissionService,\
   com.kylin.common.security.service.SecurityServiceImpl,\
   com.kylin.common.security.service.CaptchaService,\
-  com.kylin.common.security.service.handler.DemoPasswordLoginHandle,\
+  com.kylin.common.security.service.handler.DemoPasswordLoginHandler,\
   com.kylin.common.security.handler.AuthenticationEntryPointImpl,\
   com.kylin.common.security.handler.AccessDeniedHandlerImpl,\
   com.kylin.common.security.handler.LogoutHandlerImpl,\

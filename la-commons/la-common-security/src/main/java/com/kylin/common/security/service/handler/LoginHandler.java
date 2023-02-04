@@ -1,6 +1,7 @@
 package com.kylin.common.security.service.handler;
 
 import com.kylin.common.security.domain.LoginUser;
+import lombok.Data;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -9,7 +10,7 @@ import javax.servlet.http.HttpServletRequest;
  * @author wuhao
  * @version 1.0 - 2022/10/10
  */
-public interface LoginHandle {
+public interface LoginHandler {
 
     /**
      * 登录处理
@@ -28,4 +29,29 @@ public interface LoginHandle {
      * @since 2.6.0 - 2022/10/10
      */
      boolean supports(String grantType);
+     
+     /**
+      * 获取授权模式
+      * @return
+      * @author wuhao
+      * @since 2.6.0 - 2023/1/31
+      */
+     String getGrantType();
+
+     /**
+      * 获取过期时间
+      * @return
+      * @author wuhao
+      * @since 2.6.0 - 2023/1/31
+      */
+     default long getExpireTimes(){
+         return 0;
+     }
+
+
+     @Data
+     class LoginParams {
+         private long expireTimes;
+         private long refreshTokenTimes;
+     }
 }

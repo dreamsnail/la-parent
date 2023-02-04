@@ -15,7 +15,7 @@ import java.util.Set;
  */
 @Slf4j
 @Component("demoPasswordLoginHandle")
-public class DemoPasswordLoginHandle implements LoginHandle{
+public class DemoPasswordLoginHandler implements LoginHandler {
     // 认证模式
     private static final String GRANT_TYPE = "password";
     // 参数名称
@@ -50,5 +50,10 @@ public class DemoPasswordLoginHandle implements LoginHandle{
     @Override
     public boolean supports(String grantType) {
         return GRANT_TYPE.equalsIgnoreCase(grantType);
+    }
+
+    @Override
+    public String getGrantType() {
+        return GRANT_TYPE;
     }
 }

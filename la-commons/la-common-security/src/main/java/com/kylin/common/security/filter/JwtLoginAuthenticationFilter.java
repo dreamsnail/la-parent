@@ -11,6 +11,8 @@ import com.kylin.common.security.domain.LoginUser;
 import com.kylin.common.security.exception.AuthErrorMessage;
 import com.kylin.common.security.exception.CaptchaException;
 import com.kylin.common.security.service.CaptchaService;
+import com.kylin.common.security.service.handler.LoginHandler;
+import com.kylin.common.security.service.handler.LoginHandlerFactory;
 import com.kylin.common.security.token.CustomAuthenticationToken;
 import com.kylin.common.security.util.JwtUtils;
 import com.kylin.common.security.util.ResponseUtils;
@@ -43,11 +45,14 @@ public class JwtLoginAuthenticationFilter extends AbstractAuthenticationProcessi
 
     private CaptchaService captchaService;
     private SecurityProperties securityProperties;
+    private LoginHandlerFactory loginHandlerFactory;
 
-    public JwtLoginAuthenticationFilter(CaptchaService captchaService, SecurityProperties securityProperties) {
-        super(new AntPathRequestMatcher("/login", "POST"));
+    public JwtLoginAuthenticationFilter(CaptchaService captchaService, SecurityProperties securityProperties, LoginHandlerFactory loginHandlerFactory) {
+        super(new AntPathRequestMatcher("/auth/token", "POST"));
         this.captchaService = captchaService;
         this.securityProperties = securityProperties;
+        this.loginHandlerFactory = loginHandlerFactory;
+
     }
 
     /**
@@ -84,11 +89,21 @@ public class JwtLoginAuthenticationFilter extends AbstractAuthenticationProcessi
     protected void successfulAuthentication(HttpServletRequest request, HttpServletResponse response, FilterChain chain, Authentication auth) {
         LoginUser user = (LoginUser) auth.getPrincipal();
         ClaimsInfo claims = new ClaimsInfo(user.getUserId(), user.getAccountType());
+
+        // 根据授权模式获取过期时间等
+        String grantType = request.getParameter("grant_type");
+        LoginHandler loginHandler = loginHandlerFactory.getLoginHandler(grantType);
+        long expireTimes = loginHandler.getExpireTimes();
+
         // 生成token
-        String token = JwtUtils.createJwt(JSON.toJSONString(claims));
+        String token = JwtUtils.createJwt(JSON.toJSONString(claims), expireTimes);
         HashMap<String, Object> map = new HashMap<>(4);
         map.put("access_token",token);
+        map.put("expires_time", expireTimes);
         map.put("refresh_token","");
+
+
+
         // todo 过期时间
 
         // 将用户信息放入缓存，以便在权限认证的时候可以获取权限信息

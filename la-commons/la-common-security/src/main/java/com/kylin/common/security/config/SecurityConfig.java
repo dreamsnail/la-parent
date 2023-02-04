@@ -5,7 +5,8 @@ import com.kylin.common.security.handler.AccessDeniedHandlerImpl;
 import com.kylin.common.security.handler.AuthenticationEntryPointImpl;
 import com.kylin.common.security.handler.LogoutHandlerImpl;
 import com.kylin.common.security.handler.LogoutSuccessHandlerImpl;
-import com.kylin.common.security.service.handler.DemoPasswordLoginHandle;
+import com.kylin.common.security.service.handler.DemoPasswordLoginHandler;
+import com.kylin.common.security.service.handler.LoginHandlerFactory;
 import com.kylin.common.security.util.ResponseUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,7 +41,7 @@ import java.util.List;
 // 开发方法注解
 @EnableGlobalMethodSecurity(prePostEnabled = true)
 // 演示
-@Import(DemoPasswordLoginHandle.class)
+@Import({DemoPasswordLoginHandler.class, LoginHandlerFactory.class})
 @EnableConfigurationProperties(SecurityProperties.class)
 public class SecurityConfig {
 

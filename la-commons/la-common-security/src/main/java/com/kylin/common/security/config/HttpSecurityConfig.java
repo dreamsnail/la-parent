@@ -5,6 +5,7 @@ import com.kylin.common.security.filter.JwtTokenAuthenticationFilter;
 import com.kylin.common.security.provider.CustomAuthenticationProvider;
 import com.kylin.common.security.service.CaptchaService;
 import com.kylin.common.security.service.UserDetailsServiceImpl;
+import com.kylin.common.security.service.handler.LoginHandlerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -26,12 +27,14 @@ public class HttpSecurityConfig extends AbstractHttpConfigurer<HttpSecurityConfi
     private CaptchaService captchaService;
     @Autowired
     private SecurityProperties securityProperties;
+    @Autowired
+    LoginHandlerFactory loginHandlerFactory;
 
     @Override
     public void configure(HttpSecurity builder) {
 
         // 1. 初始化自定义登录处理器 AuthenticationFilter
-        JwtLoginAuthenticationFilter filter = new JwtLoginAuthenticationFilter(captchaService,securityProperties);
+        JwtLoginAuthenticationFilter filter = new JwtLoginAuthenticationFilter(captchaService,securityProperties, loginHandlerFactory);
         filter.setAuthenticationManager(builder.getSharedObject(AuthenticationManager.class));
 
         // 2. 初始化自定义AuthenticationProvider
