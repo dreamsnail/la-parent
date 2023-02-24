@@ -98,12 +98,13 @@ public class JwtLoginAuthenticationFilter extends AbstractAuthenticationProcessi
         ClaimsInfo claims = new ClaimsInfo(user.getUserId(), loginProperties.getLoginType());
 
         // 生成token
-        String token = JwtUtils.createJwt(JSON.toJSONString(claims), loginProperties.getExpireTimes() * 1000);
+        String token = JwtUtils.createJwt(JSON.toJSONString(claims), loginProperties.getExpireTimes());
+        String refreshToken = JwtUtils.createJwt(user.getUserId() + "", loginProperties.getRefreshTokenTimes());
         HashMap<String, Object> map = new HashMap<>(4);
         map.put("access_token",token);
-        map.put("expires_time", loginProperties.getExpireTimes() * 1000);
-        map.put("refresh_token","");
-
+        map.put("expires_time", loginProperties.getExpireTimes());
+        map.put("refresh_token",refreshToken);
+        map.put("refresh_expires_time", loginProperties.getRefreshTokenTimes());
 
         // 将用户信息放入缓存，以便在权限认证的时候可以获取权限信息
         RedisService redisService = SpringUtils.getBean(RedisService.class);
