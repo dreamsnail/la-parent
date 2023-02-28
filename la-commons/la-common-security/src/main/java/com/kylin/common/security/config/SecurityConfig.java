@@ -15,7 +15,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.lang.NonNull;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -39,7 +38,7 @@ import java.util.List;
 @RequiredArgsConstructor(onConstructor_ = @Autowired)
 @EnableWebSecurity(debug = true)
 // 开发方法注解
-@EnableGlobalMethodSecurity(prePostEnabled = true)
+//@EnableGlobalMethodSecurity(prePostEnabled = true)
 // 演示
 @Import({DemoPasswordLoginHandler.class, LoginHandlerFactory.class})
 @EnableConfigurationProperties({SecurityProperties.class, LoginProperties.class})
@@ -87,6 +86,7 @@ public class SecurityConfig {
 
         List<String> ignoreUrls = securityProperties.getIgnoreUrls();
         http
+                .cors().and()
                 // 关闭csrf
                 .csrf().disable()
                 // 不通过Session获取SecurityContext
