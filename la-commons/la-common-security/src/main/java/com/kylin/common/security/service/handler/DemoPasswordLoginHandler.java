@@ -2,7 +2,6 @@ package com.kylin.common.security.service.handler;
 
 import com.kylin.common.security.domain.LoginUser;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.HashSet;
@@ -14,10 +13,10 @@ import java.util.Set;
  * @version 1.0 - 2022/10/10
  */
 @Slf4j
-@Component("demoPasswordLoginHandle")
+//@Component("demoPasswordLoginHandle")
 public class DemoPasswordLoginHandler implements LoginHandler {
     // 认证模式
-    private static final String GRANT_TYPE = "password";
+    private static final String GRANT_TYPE = "demo";
     // 参数名称
     private static final String PARAM_USERNAME = "username";
     private static final String PARAM_PASSWORD = "password";
