@@ -50,7 +50,7 @@ public class JwtUtils {
     /**
      * 生成token
      * @param subject 登录用户数据
-     * @param expireTimes 过期时间
+     * @param expireTimes 过期时间,单位：秒
      * @return
      * @author wuhao
      * @since 2.6.0 - 2022/8/22
@@ -67,7 +67,7 @@ public class JwtUtils {
                 // 签发者
                 .setIssuer("kylin")
                 // 过期时间
-                .setExpiration(new Date(System.currentTimeMillis() + expireTimes))
+                .setExpiration(new Date(System.currentTimeMillis() + expireTimes * 1000))
                 // 签名
                 .signWith(SignatureAlgorithm.HS512, TOKEN_KEY)
                 .compressWith(CompressionCodecs.GZIP)
