@@ -17,7 +17,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.lang.NonNull;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.builders.WebSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -36,7 +35,7 @@ import java.util.List;
  * 新版本改造参考： https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter#ldap-authentication
  */
 @RequiredArgsConstructor(onConstructor_ = @Autowired)
-@EnableWebSecurity(debug = true)
+//@EnableWebSecurity(debug = true)
 // 开发方法注解
 //@EnableGlobalMethodSecurity(prePostEnabled = true)
 // 演示
