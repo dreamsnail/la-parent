@@ -26,6 +26,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -84,6 +85,8 @@ public class SecurityConfig {
 ////                .httpBasic();
 
         List<String> ignoreUrls = securityProperties.getIgnoreUrls();
+        String[] knife4jUrls = new String[]{"/doc.html","/webjars/**","/img.icons/**","/swagger-resources/**","/**","/v2/api-docs"};
+        ignoreUrls.addAll(Arrays.asList(knife4jUrls));
         http
                 .cors().and()
                 // 关闭csrf
