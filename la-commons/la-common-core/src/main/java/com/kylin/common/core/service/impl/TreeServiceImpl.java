@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
  * @version 1.0 - 2019/6/25
  */
 //@Transactional(rollbackFor = Exception.class)
-public abstract class TreeServiceImpl<D extends TreeMapper<T>, T extends TreeEntity<T>> extends BaseServiceImpl<D, T> implements TreeService<T> {
+public abstract class TreeServiceImpl<M extends TreeMapper<T>, T extends TreeEntity<T>> extends BaseServiceImpl<M, T> implements TreeService<T> {
 
     /** 父节点列表字段 */
     private static final String PARENT_IDS_FIELD = "parent_ids";

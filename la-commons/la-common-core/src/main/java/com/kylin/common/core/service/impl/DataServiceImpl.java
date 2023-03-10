@@ -26,7 +26,7 @@ import java.util.Map;
  * @author wuhao
  * @version 1.0 - 2019-06-04
  */
-public abstract class DataServiceImpl<D extends DataMapper<T>, T extends DataEntity<?>> extends BaseServiceImpl<D, T> implements DataService<T> {
+public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEntity<?>> extends BaseServiceImpl<M, T> implements DataService<T> {
 
     /**
      * 根据ID查询对象
