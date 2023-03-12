@@ -4,6 +4,7 @@ import com.alibaba.fastjson.annotation.JSONField;
 import com.baomidou.mybatisplus.annotation.*;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
+import io.swagger.annotations.ApiModelProperty;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Date;
@@ -22,39 +23,47 @@ public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
     public static final String STATUS_DISABLE = "-1";
 
     @TableId(type = IdType.AUTO)
+    @ApiModelProperty(value = "主键ID")
     private Long id;
     
     /** 创建者ID */
     @TableField(fill = FieldFill.INSERT)
+    @ApiModelProperty(hidden = true)
     protected Long createBy;
 
     /** 创建时间 */
     @OrderBy(sort = 2)
     @TableField(fill = FieldFill.INSERT)
+    @ApiModelProperty(value = "创建时间")
     protected Date createTime;
 
     /** 更新者ID */
     @JSONField(serialize=false)
     @TableField(fill = FieldFill.INSERT_UPDATE)
+    @ApiModelProperty(hidden = true)
     protected Long updateBy;
 
     /** 更新时间 */
     @JSONField(serialize=false)
     @TableField(fill = FieldFill.INSERT_UPDATE)
+    @ApiModelProperty(hidden = true)
     protected Date updateTime;
 
     /** 状态 */
     @TableField(whereStrategy = FieldStrategy.NOT_EMPTY)
+    @ApiModelProperty(value = "状态，0正常；-1禁用")
     protected String status;
 
     /** 逻辑删除值 */
     @TableLogic
     @JSONField(serialize=false)
+    @ApiModelProperty(hidden = true)
     protected Integer deleteFlag;
     
     /** 模糊检索 */
     @JSONField(serialize = false)
     @TableField(exist = false)
+    @ApiModelProperty(hidden = true)
     protected String searchValue;
 
 
@@ -63,11 +72,13 @@ public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
      */
     @TableField(exist =  false)
     @JSONField(serialize=false)
+    @ApiModelProperty(hidden = true)
     public QueryWrapper<T> queryWrapper = new QueryWrapper<>();
 
     /** sql 过滤条件 */
     @JSONField(serialize = false)
     @TableField(exist =  false )
+    @ApiModelProperty(hidden = true)
     private String sqlFilter;
 
     /**
