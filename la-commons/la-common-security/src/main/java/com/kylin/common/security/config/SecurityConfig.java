@@ -85,7 +85,7 @@ public class SecurityConfig {
 ////                .httpBasic();
 
         List<String> ignoreUrls = securityProperties.getIgnoreUrls();
-        String[] knife4jUrls = new String[]{"/doc.html","/webjars/**","/img.icons/**","/swagger-resources/**","/**","/v2/api-docs"};
+        String[] knife4jUrls = new String[]{"/doc.html","/webjars/**","/img.icons/**","/swagger-resources/**","/v2/api-docs"};
         ignoreUrls.addAll(Arrays.asList(knife4jUrls));
         http
                 .cors().and()
