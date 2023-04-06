@@ -1,18 +1,22 @@
 package com.kylin.common.datascope.aspect;
 
-import java.lang.reflect.Method;
-
-import com.kylin.common.lang.StringUtils;
+import com.kylin.common.datascope.annotation.DataScope;
+import com.kylin.common.datascope.context.DataScopeHolder;
+import com.kylin.common.datascope.service.AwaitUserService;
+import com.kylin.common.security.domain.LoginUser;
+import com.kylin.common.security.util.SecurityUtils;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.Signature;
+import org.aspectj.lang.annotation.After;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
-import com.kylin.common.datascope.annotation.DataScope;
-import com.kylin.common.datascope.service.AwaitUserService;
+
+import java.lang.reflect.Method;
 
 
 /**
@@ -58,6 +62,7 @@ public class DataScopeAspect
     @Autowired
     private AwaitUserService awaitUserService;
 
+
     // 配置织入点
     @Pointcut("@annotation(com.kylin.common.datascope.annotation.DataScope)")
     public void dataScopePointCut()
@@ -78,18 +83,23 @@ public class DataScopeAspect
         {
             return;
         }
+
         // 获取当前的用户
-        UserInfo loginUser = awaitUserService.info();
-        SysUser currentUser = loginUser.getSysUser();
-        if (currentUser != null)
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+        if (loginUser != null)
         {
             // 如果是超级管理员，则不过滤数据 todo 优化
-//            if (!currentUser.isAdmin())
-//            {
-//                dataScopeFilter(joinPoint, currentUser, controllerDataScope.deptAlias(),
-//                        controllerDataScope.userAlias());
-//            }
+//            if (!loginUser.isAdmin())
+            {
+                dataScopeFilter(joinPoint, loginUser, controllerDataScope.deptAlias(),
+                        controllerDataScope.userAlias());
+            }
         }
+    }
+
+    @After("dataScopePointCut()")
+    public void doAfter() {
+        DataScopeHolder.remove();
     }
 
     /**
@@ -100,54 +110,56 @@ public class DataScopeAspect
      * @param deptAlias 部门别名
      * @param userAlias 用户别名
      */
-    public static void dataScopeFilter(JoinPoint joinPoint, SysUser user, String deptAlias, String userAlias)
+    public static void dataScopeFilter(JoinPoint joinPoint, LoginUser user, String deptAlias, String userAlias)
     {
         StringBuilder sqlString = new StringBuilder();
 
-        for (SysRole role : user.getRoles())
-        {
-            String dataScope = role.getDataScope();
-            if (DATA_SCOPE_ALL.equals(dataScope))
-            {
-                sqlString = new StringBuilder();
-                break;
-            }
-            else if (DATA_SCOPE_CUSTOM.equals(dataScope))
-            {
-                sqlString.append(String.format(
-                        " OR %s.dept_id IN ( SELECT dept_id FROM sys_role_dept WHERE role_id = %s ) ", deptAlias,
-                        role.getId_()));
-            }
-            else if (DATA_SCOPE_DEPT.equals(dataScope))
-            {
-                sqlString.append(String.format(" OR %s.dept_id = %s ", deptAlias, user.getDeptId()));
-            }
-            else if (DATA_SCOPE_DEPT_AND_CHILD.equals(dataScope))
-            {
-                sqlString.append(String.format(
-                        " OR %s.dept_id IN ( SELECT dept_id FROM sys_dept WHERE dept_id = %s or find_in_set( %s , ancestors ) )",
-                        deptAlias, user.getDeptId(), user.getDeptId()));
-            }
-            else if (DATA_SCOPE_SELF.equals(dataScope))
-            {
-                if (StringUtils.isNotBlank(userAlias))
-                {
-                    sqlString.append(String.format(" OR %s.user_id = %s ", userAlias, user.getId_()));
-                }
-                else
-                {
-                    // 数据权限为仅本人且没有userAlias别名不查询任何数据
-                    sqlString.append(" OR 1=0 ");
-                }
-            }
-        }
+        // 角色和当前的权限获取一个最大数据权限的值
 
-        if (StringUtils.isNotBlank(sqlString.toString()))
-        {
-            // todo 优化
-//            BaseEntity baseEntity = (BaseEntity) joinPoint.getArgs()[0];
+//        for (String role : user.getRoles())
+//        {
+//            String dataScope = role.getDataScope();
+//            if (DATA_SCOPE_ALL.equals(dataScope))
+//            {
+//                sqlString = new StringBuilder();
+//                break;
+//            }
+//            else if (DATA_SCOPE_CUSTOM.equals(dataScope))
+//            {
+//                sqlString.append(String.format(
+//                        " OR %s.dept_id IN ( SELECT dept_id FROM sys_role_dept WHERE role_id = %s ) ", deptAlias,
+//                        role.getId_()));
+//            }
+//            else if (DATA_SCOPE_DEPT.equals(dataScope))
+//            {
+//                sqlString.append(String.format(" OR %s.dept_id = %s ", deptAlias, user.getDeptId()));
+//            }
+//            else if (DATA_SCOPE_DEPT_AND_CHILD.equals(dataScope))
+//            {
+//                sqlString.append(String.format(
+//                        " OR %s.dept_id IN ( SELECT dept_id FROM sys_dept WHERE dept_id = %s or find_in_set( %s , ancestors ) )",
+//                        deptAlias, user.getDeptId(), user.getDeptId()));
+//            }
+//            else if (DATA_SCOPE_SELF.equals(dataScope))
+//            {
+//                if (StringUtils.isNotBlank(userAlias))
+//                {
+//                    sqlString.append(String.format(" OR %s.user_id = %s ", userAlias, user.getId_()));
+//                }
+//                else
+//                {
+//                    // 数据权限为仅本人且没有userAlias别名不查询任何数据
+//                    sqlString.append(" OR 1=0 ");
+//                }
+//            }
+//        }
+//
+//        if (StringUtils.isNotBlank(sqlString.toString()))
+//        {
+//            // todo 优化
+//            Model baseEntity = (Model) joinPoint.getArgs()[0];
 //            baseEntity.getParams().put(DATA_SCOPE, " AND (" + sqlString.substring(4) + ")");
-        }
+//        }
     }
 
     /**
@@ -163,6 +175,21 @@ public class DataScopeAspect
         {
             return method.getAnnotation(DataScope.class);
         }
+        return null;
+    }
+
+    private PreAuthorize getPreAuthorize(JoinPoint joinPoint) {
+        Signature signature = joinPoint.getSignature();
+        MethodSignature methodSignature = (MethodSignature) signature;
+        Method method = methodSignature.getMethod();
+
+        PreAuthorize preAuthorize = method.getAnnotation(PreAuthorize.class);
+        if (method != null)
+        {
+            return method.getAnnotation(PreAuthorize.class);
+        }
+
+
         return null;
     }
 }
