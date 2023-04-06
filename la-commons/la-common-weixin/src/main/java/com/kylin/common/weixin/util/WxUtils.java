@@ -1,6 +1,7 @@
 package com.kylin.common.weixin.util;
 
 import com.alibaba.fastjson.JSONObject;
+import com.kylin.common.weixin.exception.WechatException;
 import com.kylin.common.weixin.util.crypto.AES;
 import com.kylin.common.weixin.util.crypto.WxPKCS7Encoder;
 import org.apache.commons.codec.binary.Base64;
@@ -39,6 +40,21 @@ public class WxUtils {
             e.printStackTrace();
         }
         return result;
+    }
+
+    /**
+     * 微信接口返回结果校验
+     * @param result 接口返回结果
+     * @return  
+     * @author wuhao
+     * @version 1.0.0 - 2023/3/22
+     */
+    public static void validate(JSONObject result ) {
+        int errCode = result.getInteger(WechatConstants.errCode);
+        String errMsg = result.getString(WechatConstants.errMsg);
+        if(errCode != 0) {
+            throw new WechatException(errCode, errMsg);
+        }
     }
 
 

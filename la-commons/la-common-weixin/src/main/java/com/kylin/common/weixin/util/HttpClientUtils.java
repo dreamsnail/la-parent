@@ -6,6 +6,7 @@ package com.kylin.common.weixin.util;
 import org.apache.http.HttpEntity;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.entity.EntityBuilder;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
@@ -14,6 +15,7 @@ import org.apache.http.client.methods.HttpUriRequest;
 import org.apache.http.conn.ConnectTimeoutException;
 import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
 import org.apache.http.conn.ssl.TrustStrategy;
+import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
@@ -24,6 +26,7 @@ import org.apache.http.util.EntityUtils;
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSession;
+import java.io.File;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.SocketTimeoutException;
@@ -182,6 +185,50 @@ public class HttpClientUtils {
 			e.printStackTrace();
 		}
 		return executeRequest(httpPost, charset);
+	}
+
+
+	/**
+	 * 上传文件
+	 * @param url 上传文件地址
+	 * @param file 二进制文件
+	 * @param dataMap 请求参数
+	 * @return
+	 * @author wuhao
+	 * @version 1.0.0 - 2023/3/22
+	 */
+	public static String upload(String url, File file, Map<String, String> dataMap){
+		String charset = "UTF-8";
+		return upload(url, file, dataMap, charset);
+	}
+
+	/**
+	 * 上传文件
+	 * @param url 上传文件地址
+	 * @param file 二进制文件
+	 * @param dataMap 请求参数
+	 * @param charset 字符集
+	 * @return  
+	 * @author wuhao
+	 * @version 1.0.0 - 2023/3/22
+	 */
+	public static String upload(String url, File file, Map<String, String> dataMap, String charset){
+		HttpPost httpPost = new HttpPost(url);
+		List<NameValuePair> nvps = new ArrayList<NameValuePair>();
+		if (dataMap != null){
+			for (Map.Entry<String, String> entry : dataMap.entrySet()) {
+				nvps.add(new BasicNameValuePair(entry.getKey(), entry.getValue()));
+			}
+		}
+
+		EntityBuilder builder = EntityBuilder.create();
+		builder.setFile(file);
+		builder.setParameters(nvps);
+		builder.setContentType(ContentType.MULTIPART_FORM_DATA);
+		builder.setContentEncoding(charset);
+		httpPost.setEntity(builder.build());
+
+		return executeRequest(httpPost,charset);
 	}
 
 	/**
