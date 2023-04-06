@@ -104,6 +104,16 @@ public class ExceptionHandlerAdvice {
 		return new ResultBean<>(e.getCode(),e.getMessage());
 	}
 
+
+	/**
+	 * 基于baseException捕获
+	 */
+	@ExceptionHandler(BaseException.class)
+	public ResultBean<Serializable> handleServiceException(BaseException e){
+		log.error(e.getMessage(), e);
+		return new ResultBean<>(e.getCode(),e.getMessage());
+	}
+
 	/**
 	 * 其他系统级异常
 	 */

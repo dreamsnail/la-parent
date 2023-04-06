@@ -134,6 +134,9 @@ public abstract class TreeServiceImpl<M extends TreeMapper<T>, T extends TreeEnt
         T oldEntity = getById(entity.getId());
         this.mapper.updateChild(oldEntity, entity);
 
+        // 清除缓存信息
+        this.clearCache();
+
         return count;
     }
 
