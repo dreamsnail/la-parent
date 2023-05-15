@@ -30,6 +30,9 @@ public enum GlobalResultCode implements ResultCode {
 
     SERVICE_EXCEPTION(500, "服务异常"),
 
+    RSA_KEY_EXCEPTION(510, "请求参数不合法"),
+    RSA_TIME_EXCEPTION(511, "请求已过期，请重新发起请求"),
+
     /**微信接口异常*/
     WEIXIN_EXCEPTION(501, "微信接口异常");
 

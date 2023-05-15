@@ -3,6 +3,7 @@ package com.kylin.common.core.exception;
 import com.kylin.common.core.beans.GlobalResultCode;
 import com.kylin.common.core.beans.ResultBean;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.annotation.Order;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
@@ -25,6 +26,7 @@ import java.util.List;
  */
 @Slf4j
 @RestControllerAdvice
+@Order(0)
 public class ExceptionHandlerAdvice {
 
 	@ExceptionHandler(DuplicateKeyException.class)
@@ -121,6 +123,7 @@ public class ExceptionHandlerAdvice {
 	@ResponseBody
 	public ResultBean<Serializable> handleException(HttpServletRequest request,Exception e){
 		log.error("{}\n,{}", request.getRequestURI(),request.getParameterMap());
+		log.error(e.getMessage(), e);
 		return new ResultBean<>(GlobalResultCode.UNKNOWN_EXCEPTION);
 	}
 

@@ -25,8 +25,8 @@ import java.io.Serializable;
 public class AuthenticationEntryPointImpl implements AuthenticationEntryPoint {
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException, ServletException {
+//        throw new BaseException(GlobalResultCode.UNAUTHORIZED.getCode(), AuthErrorMessage.AUTHENTICATION_FAILED.getMessage());
         ResultBean<Serializable> resultBean = new ResultBean<>(GlobalResultCode.UNAUTHORIZED.getCode(), AuthErrorMessage.AUTHENTICATION_FAILED.getMessage());
         ResponseUtils.out(response, resultBean);
-
     }
 }

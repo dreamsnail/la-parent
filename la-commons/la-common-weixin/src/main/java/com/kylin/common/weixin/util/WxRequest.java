@@ -1,6 +1,7 @@
 package com.kylin.common.weixin.util;
 
 import com.alibaba.fastjson.JSONObject;
+import com.kylin.common.core.util.HttpUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -51,7 +52,7 @@ public class WxRequest {
         String result = "";
         url = WechatConstants.WX_API_URL + url;
         try {
-            result = HttpClientUtils.post(url,params);;
+            result = HttpUtils.post(url, JSONObject.parseObject(params), 5000);;
             return JSONObject.parseObject(result);
         }catch (Exception e){
             logger.error(url,e);

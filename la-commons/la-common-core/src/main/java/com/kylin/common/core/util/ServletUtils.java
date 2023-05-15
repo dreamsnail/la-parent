@@ -9,7 +9,10 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.io.BufferedReader;
+import java.io.IOException;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * Http与Servlet工具类.
@@ -73,6 +76,26 @@ public class ServletUtils {
 			return defaultValue;
 		}
 		return value;
+	}
+
+	/**
+	 * 从请求体中获取请求数据
+	 */
+	public static String getRequestBody(HttpServletRequest request) throws IOException {
+//		StringBuilder sb = new StringBuilder();
+//		BufferedReader reader = request.getReader();
+//		String line;
+//		while ((line = reader.readLine()) != null) {
+//			sb.append(line);
+//		}
+//		return sb.toString();
+
+		// 从请求体中获取JSON字符串
+		String requestBody;
+		try (BufferedReader reader = request.getReader()) {
+			requestBody = reader.lines().collect(Collectors.joining(System.lineSeparator()));
+		}
+		return  requestBody;
 	}
 
 	

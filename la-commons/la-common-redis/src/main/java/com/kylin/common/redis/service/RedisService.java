@@ -261,4 +261,9 @@ public class RedisService {
     public boolean exists(final String key) {
         return redisTemplate.hasKey(key);
     }
+
+
+    public RedisTemplate getRedisTemplate() {
+        return redisTemplate;
+    }
 }

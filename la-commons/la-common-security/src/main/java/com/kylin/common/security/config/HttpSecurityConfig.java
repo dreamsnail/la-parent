@@ -1,5 +1,6 @@
 package com.kylin.common.security.config;
 
+import com.kylin.common.core.filter.ApiLogFilter;
 import com.kylin.common.security.filter.JwtLoginAuthenticationFilter;
 import com.kylin.common.security.filter.JwtTokenAuthenticationFilter;
 import com.kylin.common.security.provider.CustomAuthenticationProvider;
@@ -11,6 +12,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
+import org.springframework.security.web.session.DisableEncodeUrlFilter;
 import org.springframework.stereotype.Component;
 
 /**
@@ -46,5 +48,8 @@ public class HttpSecurityConfig extends AbstractHttpConfigurer<HttpSecurityConfi
 
         // 4.自定义认证处理
         builder.addFilterBefore(new JwtTokenAuthenticationFilter(securityProperties), LogoutFilter.class);
+
+        // 添加全局日志拦截
+        builder.addFilterBefore(new ApiLogFilter(), DisableEncodeUrlFilter.class);
     }
 }

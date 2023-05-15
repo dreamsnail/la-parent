@@ -3,7 +3,10 @@ package com.kylin.common.core.config;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.alibaba.fastjson.support.config.FastJsonConfig;
 import com.kylin.common.core.config.support.KylinFastJsonHttpMessageConverter;
+import com.kylin.common.core.filter.ApiLogHandler;
+import com.kylin.common.core.filter.DefaultApiLoginHandler;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
@@ -80,5 +83,30 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowedMethods("*")
                 .allowedHeaders("*");
     }
+
+//    @Bean
+//    public FilterRegistrationBean<ApiLogFilter> myFilterRegistration() {
+//        FilterRegistrationBean<ApiLogFilter> registration = new FilterRegistrationBean<>();
+//        registration.setFilter(new ApiLogFilter());
+//        registration.addUrlPatterns("/*");
+//        registration.setName("accessLog");
+//        registration.setOrder(Ordered.HIGHEST_PRECEDENCE); // 设置Filter的执行顺序，此处设置为最高优先级
+//        return registration;
+//    }
+
+
+    /**
+     * 默认接口日志处理类
+     * @return
+     * @author wuhao
+     * @since 2.2.3 - 2021/12/11
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public ApiLogHandler apiLogHandler()
+    {
+        return new DefaultApiLoginHandler();
+    }
+
 
 }

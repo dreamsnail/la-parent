@@ -45,6 +45,9 @@ public class LoginUser implements UserDetails {
 
     /** openid */
     private String openid;
+    
+    /** 部门ID */
+    private Long deptId;
 
     /** 权限集合 */
     private Set<String> permissions;

@@ -2,6 +2,7 @@ package com.kylin.common.datascope;
 
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.OptimisticLockerInnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import com.kylin.common.core.config.MybatisPlusConfig;
 import com.kylin.common.datascope.aspect.DataScopeInterceptor;
@@ -23,6 +24,8 @@ public class DataScopeMybatisPlusConfig extends MybatisPlusConfig {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
         // 权限拦截器插件
         interceptor.addInnerInterceptor(new DataScopeInterceptor());
+        // 乐观锁插件
+        interceptor.addInnerInterceptor(new OptimisticLockerInnerInterceptor());
         // 分页插件
         interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL));
         return interceptor;

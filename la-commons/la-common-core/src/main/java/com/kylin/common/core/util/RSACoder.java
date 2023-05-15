@@ -1,9 +1,11 @@
 package com.kylin.common.core.util;
 
+import com.alibaba.fastjson.JSONObject;
 import org.apache.commons.codec.binary.Base64;
 
 import javax.crypto.Cipher;
 import java.io.Serializable;
+import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
@@ -243,6 +245,24 @@ public class RSACoder
         Map<String, Key> keyMap = null;
         try
         {
+
+            String publicKey = "MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA02HzJQU4PkGwjr9MStvG\n" +
+                    "3hx5PR79CjxMi3OCn+yhA4pT20f+yqAPNdjdztO75bO+eMPYUNp+MCuYMFpHWV0S\n" +
+                    "kYldfBb25rA5dSoUdAWoOdsZ2veN1A1fxyw6AWW8lICUeUMzdQAzoED0Cz4srD3M\n" +
+                    "AaNVmLX6+jEX364hDxhNB5eWUV/W9mGO0+RVcn+FM2XKm5J7iajQQ6WkQEn34tnA\n" +
+                    "HWDzTPauCQJFgEIFBhUCUqkWxmJ/0jMWPWAjSxntk/xX/j9I1lobJXk9dUi6iOvz\n" +
+                    "dTTbbZl+YJCw44Q1XVq+dqI5P4kqgH9xMvZAahW5bjbUq1ttupK6dg+YwemyBe/i\n" +
+                    "Fe3hMUU/lcwEM8Yc+HFB4a9RSYSQhfPUaEL3qcsAmOt4YUSQhTm3GCTsrwGZXjej\n" +
+                    "vV+DeEMglYY4nxTweEtN3PB71ZNUDiXd2ENbWzjJ22bFk4Je5drAGBsH5R9HTOJB\n" +
+                    "efXAEyrEjn3GVt6+eakysO2ckK9RnhxzDWMrUrns7mq/u1GX7I19ulDTJXFPnWK3\n" +
+                    "nXs4tluGDIaRizdWw4ehVwtlCuOCPIKD5yJggBJHRySGRtTRVXiZLjxUJ4zX2VnF\n" +
+                    "co796EnJ2tlnrZwizGLCocIXPfEC/6os0R6q7MCW/7r0Gdr2+Pq8+hYMf4XbQI0J\n" +
+                    "+8vVUd4kymioN3A4AZCTu0cCAwEAAQ==";
+
+            JSONObject pa = new JSONObject();
+            pa.put("timestamp", "1684024606726");
+            String s = new String(encryptByPublicKey(encryptBASE64(pa.toString().getBytes(StandardCharsets.UTF_8)),publicKey), StandardCharsets.UTF_8);
+            System.out.println(s);
 //            keyMap = RSACoder.initKey();
 //            String publicKey = RSACoder.getPublicKey(keyMap);
 //            String privateKey = RSACoder.getPrivateKey(keyMap);

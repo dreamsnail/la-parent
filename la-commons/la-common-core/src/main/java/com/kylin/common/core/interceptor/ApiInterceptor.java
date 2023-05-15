@@ -1,10 +1,10 @@
 package com.kylin.common.core.interceptor;
 
-import com.alibaba.fastjson.JSON;
 import com.kylin.common.core.annotation.JSONSerialized;
 import com.kylin.common.core.annotation.JSONSerializedGroup;
 import com.kylin.common.core.beans.ResultBean;
-import org.apache.commons.lang3.ObjectUtils;
+import com.kylin.common.core.filter.ApiLogExtend;
+import com.kylin.common.core.filter.ApiLogThreadLocal;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -14,13 +14,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
-import javax.servlet.http.HttpServletRequest;
 import java.io.Serializable;
 import java.lang.reflect.Method;
-import java.util.Objects;
 
 /**
  * API请求接口统一拦截器
@@ -30,7 +26,7 @@ import java.util.Objects;
  */
 @Component("apiInterceptor")
 @Aspect
-@Order(-99)
+@Order(1)
 public class ApiInterceptor {
 
     private Logger logger = LoggerFactory.getLogger("API");
@@ -74,24 +70,27 @@ public class ApiInterceptor {
             }
 
         }catch (Throwable e){
-            e.printStackTrace();
-            logger.error("系统异常信息:{}", e.toString());
+//            e.printStackTrace();
             // 抛出异常，让其在exceptionadvice处理
+            ApiLogExtend apiLogExtend = ApiLogThreadLocal.getContext();
+            apiLogExtend.setException(e.getMessage());
+            ApiLogThreadLocal.setContext(apiLogExtend);
             throw e;
         }finally {
-            ServletRequestAttributes requestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            if(!Objects.isNull(requestAttributes)) {
-                HttpServletRequest request = requestAttributes.getRequest();
-                //日志分类,可根据不用的属性分类日志
-                String inParams = JSON.toJSONString(ObjectUtils.isEmpty(pjp.getArgs()) ? request.getParameterMap() : pjp.getArgs());
-                String result = JSON.toJSONString(resultBean);
-                logger.info("\n【接口名称】: {} \n【接口路径】：{} \n【接口入参】：{} \n【接口出参】：{} \n【接口耗时】：{} ms",
-                        pjp.getSignature().getName(),
-                        pjp.getStaticPart().getSignature().getDeclaringTypeName(),
-                        inParams,
-                        result,
-                        (System.currentTimeMillis() - startTime));
-            }
+            // 日志统计放在apifilter中处理，否则springsecurit里面的日志拦截不到
+//            ServletRequestAttributes requestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+//            if(!Objects.isNull(requestAttributes)) {
+//                HttpServletRequest request = requestAttributes.getRequest();
+//                //日志分类,可根据不用的属性分类日志
+//                String inParams = JSON.toJSONString(ObjectUtils.isEmpty(pjp.getArgs()) ? request.getParameterMap() : pjp.getArgs());
+//                String result = JSON.toJSONString(resultBean);
+//                logger.info("\n【接口名称】: {} \n【接口路径】：{} \n【接口入参】：{} \n【接口出参】：{} \n【接口耗时】：{} ms",
+//                        pjp.getSignature().getName(),
+//                        pjp.getStaticPart().getSignature().getDeclaringTypeName(),
+//                        inParams,
+//                        result,
+//                        (System.currentTimeMillis() - startTime));
+//            }
         }
         return  resultBean;
     }

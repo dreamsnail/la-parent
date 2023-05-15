@@ -2,9 +2,11 @@ package com.kylin.common.datascope.aspect;
 
 import com.kylin.common.datascope.annotation.DataScope;
 import com.kylin.common.datascope.context.DataScopeHolder;
-import com.kylin.common.datascope.service.AwaitUserService;
+import com.kylin.common.datascope.service.DataScopeService;
+import com.kylin.common.datascope.service.Role;
 import com.kylin.common.security.domain.LoginUser;
 import com.kylin.common.security.util.SecurityUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.Signature;
 import org.aspectj.lang.annotation.After;
@@ -60,7 +62,7 @@ public class DataScopeAspect
     public static final String DATA_SCOPE = "dataScope";
 
     @Autowired
-    private AwaitUserService awaitUserService;
+    private DataScopeService dataScopeService;
 
 
     // 配置织入点
@@ -88,8 +90,8 @@ public class DataScopeAspect
         LoginUser loginUser = SecurityUtils.getLoginUser();
         if (loginUser != null)
         {
-            // 如果是超级管理员，则不过滤数据 todo 优化
-//            if (!loginUser.isAdmin())
+            // 如果是超级管理员，则不过滤数据
+            if (!"admin".equals(loginUser.getUsername()))
             {
                 dataScopeFilter(joinPoint, loginUser, controllerDataScope.deptAlias(),
                         controllerDataScope.userAlias());
@@ -110,49 +112,60 @@ public class DataScopeAspect
      * @param deptAlias 部门别名
      * @param userAlias 用户别名
      */
-    public static void dataScopeFilter(JoinPoint joinPoint, LoginUser user, String deptAlias, String userAlias)
+    public void dataScopeFilter(JoinPoint joinPoint, LoginUser user, String deptAlias, String userAlias)
     {
         StringBuilder sqlString = new StringBuilder();
 
-        // 角色和当前的权限获取一个最大数据权限的值
+        // todo 角色和当前的权限获取一个最大数据权限的值
+        // 当前就允许选择一个对象
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+        loginUser.getRoles();
+
+        Role role = dataScopeService.getRoleByKey(loginUser.getRoles().iterator().next());
 
 //        for (String role : user.getRoles())
 //        {
-//            String dataScope = role.getDataScope();
-//            if (DATA_SCOPE_ALL.equals(dataScope))
-//            {
-//                sqlString = new StringBuilder();
+            String dataScope = role.getDataScope();
+            if (DATA_SCOPE_ALL.equals(dataScope))
+            {
+                sqlString = new StringBuilder();
 //                break;
-//            }
-//            else if (DATA_SCOPE_CUSTOM.equals(dataScope))
-//            {
-//                sqlString.append(String.format(
-//                        " OR %s.dept_id IN ( SELECT dept_id FROM sys_role_dept WHERE role_id = %s ) ", deptAlias,
-//                        role.getId_()));
-//            }
-//            else if (DATA_SCOPE_DEPT.equals(dataScope))
-//            {
-//                sqlString.append(String.format(" OR %s.dept_id = %s ", deptAlias, user.getDeptId()));
-//            }
-//            else if (DATA_SCOPE_DEPT_AND_CHILD.equals(dataScope))
-//            {
-//                sqlString.append(String.format(
-//                        " OR %s.dept_id IN ( SELECT dept_id FROM sys_dept WHERE dept_id = %s or find_in_set( %s , ancestors ) )",
-//                        deptAlias, user.getDeptId(), user.getDeptId()));
-//            }
-//            else if (DATA_SCOPE_SELF.equals(dataScope))
-//            {
-//                if (StringUtils.isNotBlank(userAlias))
-//                {
-//                    sqlString.append(String.format(" OR %s.user_id = %s ", userAlias, user.getId_()));
-//                }
-//                else
-//                {
-//                    // 数据权限为仅本人且没有userAlias别名不查询任何数据
-//                    sqlString.append(" OR 1=0 ");
-//                }
-//            }
+            }
+            else if (DATA_SCOPE_CUSTOM.equals(dataScope))
+            {
+                sqlString.append(String.format(
+                        " OR %s.dept_id IN ( SELECT dept_id FROM sys_role_dept WHERE role_id = %s ) ", deptAlias,
+                        role.getId()));
+            }
+            else if (DATA_SCOPE_DEPT.equals(dataScope))
+            {
+                if(StringUtils.isNotEmpty(deptAlias)) {
+                    sqlString.append(String.format(" %s.dept_id = %s ", deptAlias, user.getDeptId()));
+                }else {
+                    sqlString.append(String.format(" dept_id = %s ", user.getDeptId()));
+                }
+            }
+            else if (DATA_SCOPE_DEPT_AND_CHILD.equals(dataScope))
+            {
+                sqlString.append(String.format(
+                        " OR %s.id IN ( SELECT dept_id FROM sys_dept WHERE dept_id = %s or find_in_set( %s , ancestors ) )",
+                        deptAlias, user.getDeptId(), user.getDeptId()));
+            }
+            else if (DATA_SCOPE_SELF.equals(dataScope))
+            {
+                if (StringUtils.isNotBlank(userAlias))
+                {
+                    sqlString.append(String.format(" OR %s.id = %s ", userAlias, user.getUserId()));
+                }
+                else
+                {
+                    // 数据权限为仅本人且没有userAlias别名不查询任何数据
+                    sqlString.append(" OR 1=0 ");
+                }
+            }
 //        }
+
+        DataScopeHolder.setContext(sqlString.toString());
 //
 //        if (StringUtils.isNotBlank(sqlString.toString()))
 //        {
@@ -178,6 +191,7 @@ public class DataScopeAspect
         return null;
     }
 
+    // todo 优化多个角色的时候处理方式
     private PreAuthorize getPreAuthorize(JoinPoint joinPoint) {
         Signature signature = joinPoint.getSignature();
         MethodSignature methodSignature = (MethodSignature) signature;

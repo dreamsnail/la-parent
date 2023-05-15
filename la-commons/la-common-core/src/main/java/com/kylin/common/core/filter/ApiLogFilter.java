@@ -1,0 +1,99 @@
+package com.kylin.common.core.filter;
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
+import com.kylin.common.core.annotation.aspect.RsaAspect;
+import com.kylin.common.core.beans.ResultBean;
+import com.kylin.common.core.util.SpringUtils;
+import org.springframework.web.util.ContentCachingRequestWrapper;
+import org.springframework.web.util.WebUtils;
+
+import javax.servlet.*;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * 接口日志过滤器
+ * @author wuhao
+ * @version 1.0 - 2023/4/23
+ */
+//@WebFilter(filterName = "apiLogFilter", urlPatterns = "/**")
+//在springsecurity中添加了，所以这个地方就不要注解了
+public class ApiLogFilter implements Filter {
+
+    @Override
+    public void destroy() {
+
+    }
+
+    @Override
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
+        long startTime = System.currentTimeMillis();
+        ResponseWrapper responseWrapper = new ResponseWrapper((HttpServletResponse) response);
+        HttpServletRequest httpRequest = (HttpServletRequest) request;
+
+        String requestParams = "";
+        if (httpRequest.getMethod().equalsIgnoreCase("POST")) {
+            ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(httpRequest);
+            chain.doFilter(wrappedRequest, responseWrapper);
+
+            requestParams = getRequestBody(wrappedRequest);
+            // do something with the request body
+        } else {
+            requestParams = JSONObject.toJSONString(WebUtils.getParametersStartingWith(httpRequest, ""));
+            chain.doFilter(httpRequest, responseWrapper);
+        }
+
+        long endTime = System.currentTimeMillis();
+
+        // 获取response返回的内容并重新写入response
+        String result = responseWrapper.getResponseData(response.getCharacterEncoding());
+        response.getOutputStream().write(result.getBytes());
+
+        ResultBean resultBean = null;
+        try {
+            resultBean = JSON.parseObject(result, ResultBean.class);
+        }catch (Exception e) {
+            resultBean = new ResultBean(-2, "解析异常,具体接口返回数据可参考message");
+        }
+
+        RsaAspect rsaAspect = new RsaAspect();
+        InetAddress addr = InetAddress.getLocalHost();
+        ApiLog apiLog = ApiLog.builder()
+                .code(resultBean.getCode())
+                .msg(resultBean.getMsg())
+                .times(endTime - startTime)
+                .params(JSON.parseObject(requestParams))
+                .decryptParams(JSON.parseObject(ApiLogThreadLocal.getContext().getDecryptParams()))
+                .result(JSONObject.parseObject(result))
+                .url(httpRequest.getRequestURI())
+                .method(httpRequest.getMethod())
+                .exception(ApiLogThreadLocal.getContext().getException())
+                .ip(addr.getHostAddress())
+                .build();
+
+        ApiLogHandler apiLogHandler = SpringUtils.getBean(ApiLogHandler.class);
+        apiLogHandler.handle(apiLog);
+
+        ApiLogThreadLocal.remove();
+
+    }
+
+    @Override
+    public void init(FilterConfig fConfig) throws ServletException {
+
+    }
+
+    private String getRequestBody(ContentCachingRequestWrapper wrappedRequest) {
+        byte[] buffer = wrappedRequest.getContentAsByteArray();
+        if (buffer.length > 0) {
+            return new String(buffer, StandardCharsets.UTF_8);
+        } else {
+            return "";
+        }
+    }
+
+}
