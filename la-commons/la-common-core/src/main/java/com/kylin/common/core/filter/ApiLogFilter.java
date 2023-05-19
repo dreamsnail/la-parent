@@ -4,6 +4,8 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.kylin.common.core.annotation.aspect.RsaAspect;
 import com.kylin.common.core.beans.ResultBean;
+import com.kylin.common.core.security.SecurityService;
+import com.kylin.common.core.util.ServletUtils;
 import com.kylin.common.core.util.SpringUtils;
 import org.springframework.web.util.ContentCachingRequestWrapper;
 import org.springframework.web.util.WebUtils;
@@ -62,6 +64,7 @@ public class ApiLogFilter implements Filter {
 
         RsaAspect rsaAspect = new RsaAspect();
         InetAddress addr = InetAddress.getLocalHost();
+        SecurityService securityService = SpringUtils.getBean(SecurityService.class);
         ApiLog apiLog = ApiLog.builder()
                 .code(resultBean.getCode())
                 .msg(resultBean.getMsg())
@@ -73,6 +76,8 @@ public class ApiLogFilter implements Filter {
                 .method(httpRequest.getMethod())
                 .exception(ApiLogThreadLocal.getContext().getException())
                 .ip(addr.getHostAddress())
+                .userIp(ServletUtils.getIpAddr((HttpServletRequest) request))
+                .userId(securityService == null? null: (Long) securityService.getUserId())
                 .build();
 
         ApiLogHandler apiLogHandler = SpringUtils.getBean(ApiLogHandler.class);

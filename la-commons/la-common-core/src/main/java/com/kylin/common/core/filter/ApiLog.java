@@ -28,4 +28,6 @@ public class ApiLog {
     private long times;
     private String exception;
     private String ip;
+    private String userIp;
+    private Long userId;
 }
