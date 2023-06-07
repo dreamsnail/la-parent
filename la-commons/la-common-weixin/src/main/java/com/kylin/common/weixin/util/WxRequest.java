@@ -50,7 +50,9 @@ public class WxRequest {
     public static JSONObject post(String url, String params){
         long begin = System.currentTimeMillis();
         String result = "";
-        url = WechatConstants.WX_API_URL + url;
+        if(!url.startsWith("http")) {
+            url = WechatConstants.WX_API_URL + url;
+        }
         try {
             result = HttpUtils.post(url, JSONObject.parseObject(params), 5000);;
             return JSONObject.parseObject(result);

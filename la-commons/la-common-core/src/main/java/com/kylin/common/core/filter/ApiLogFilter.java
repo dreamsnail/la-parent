@@ -59,19 +59,28 @@ public class ApiLogFilter implements Filter {
         try {
             resultBean = JSON.parseObject(result, ResultBean.class);
         }catch (Exception e) {
-            resultBean = new ResultBean(-2, "解析异常,具体接口返回数据可参考message");
+            resultBean = new ResultBean(-2, "解析异常,具体接口返回数据可参考result");
         }
 
         RsaAspect rsaAspect = new RsaAspect();
         InetAddress addr = InetAddress.getLocalHost();
         SecurityService securityService = SpringUtils.getBean(SecurityService.class);
+
+        // 可能返回的不是json字符串，需要做处理
+        JSONObject resultJson = new JSONObject();
+        try {
+            resultJson = JSONObject.parseObject(result);
+        }catch (Exception e) {
+            resultJson.put("data", result);
+        }
+
         ApiLog apiLog = ApiLog.builder()
                 .code(resultBean.getCode())
                 .msg(resultBean.getMsg())
                 .times(endTime - startTime)
                 .params(JSON.parseObject(requestParams))
                 .decryptParams(JSON.parseObject(ApiLogThreadLocal.getContext().getDecryptParams()))
-                .result(JSONObject.parseObject(result))
+                .result(resultJson)
                 .url(httpRequest.getRequestURI())
                 .method(httpRequest.getMethod())
                 .exception(ApiLogThreadLocal.getContext().getException())

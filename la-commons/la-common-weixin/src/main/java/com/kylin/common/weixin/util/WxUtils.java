@@ -50,9 +50,9 @@ public class WxUtils {
      * @version 1.0.0 - 2023/3/22
      */
     public static void validate(JSONObject result ) {
-        int errCode = result.getInteger(WechatConstants.errCode);
+        Integer errCode = result.getInteger(WechatConstants.errCode);
         String errMsg = result.getString(WechatConstants.errMsg);
-        if(errCode != 0) {
+        if(errCode != null && errCode != 0) {
             throw new WechatException(errCode, errMsg);
         }
     }
@@ -66,4 +66,5 @@ public class WxUtils {
         String iv = "r7BXXKkLb8qrSNn05n0qiA==";
         System.out.println(decrypt(appId, encryptedData, sessionKey, iv));
     }
+
 }

@@ -11,6 +11,7 @@ import com.kylin.common.security.domain.ClaimsInfo;
 import com.kylin.common.security.domain.LoginUser;
 import com.kylin.common.security.exception.AuthErrorMessage;
 import com.kylin.common.security.exception.CaptchaException;
+import com.kylin.common.security.exception.CustomAuthenticationException;
 import com.kylin.common.security.service.CaptchaService;
 import com.kylin.common.security.service.handler.LoginHandler;
 import com.kylin.common.security.service.handler.LoginHandlerFactory;
@@ -130,8 +131,10 @@ public class JwtLoginAuthenticationFilter extends AbstractAuthenticationProcessi
         } else if( e instanceof UsernameNotFoundException || e instanceof  BadCredentialsException) {
             // 账号不存在/密码错误
             errorMsg = AuthErrorMessage.ACCOUNT_PASSWORD_ERROR.getMessage();
-        }
-        else if (e instanceof InternalAuthenticationServiceException) {
+        } else if (e instanceof InternalAuthenticationServiceException) {
+            errorMsg = e.getMessage();
+        } else if(e instanceof CustomAuthenticationException) {
+            errorCode = ((CustomAuthenticationException) e).getCode();
             errorMsg = e.getMessage();
         } else  {
             errorMsg = e.getMessage();

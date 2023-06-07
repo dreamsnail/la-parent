@@ -59,6 +59,20 @@ public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
     @JSONField(serialize=false)
     @ApiModelProperty(hidden = true)
     protected Integer deleteFlag;
+
+    /**
+     * 日期范围查询（大于等于）
+     */
+    @JSONField(serialize = false)
+    @TableField(exist =  false )
+    protected String beginTime;
+    /**
+     * 日期范围查询（小于等于）
+     */
+    @JSONField(serialize = false)
+    @TableField(exist =  false )
+    protected String endTime;
+
     
     /** 模糊检索 */
     @JSONField(serialize = false)
@@ -177,5 +191,21 @@ public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
 
     public void setSearchValue(String searchValue) {
         this.searchValue = searchValue;
+    }
+
+    public String getBeginTime() {
+        return beginTime;
+    }
+
+    public void setBeginTime(String beginTime) {
+        this.beginTime = beginTime;
+    }
+
+    public String getEndTime() {
+        return endTime;
+    }
+
+    public void setEndTime(String endTime) {
+        this.endTime = endTime;
     }
 }
