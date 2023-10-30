@@ -31,6 +31,14 @@ import static org.springframework.boot.autoconfigure.condition.ConditionalOnWebA
 @ConditionalOnProperty(prefix = "kylin.core.converter.fastjson", name = "enable", havingValue = "true", matchIfMissing = true)
 public class WebConfig implements WebMvcConfigurer {
 
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/**")
+                .allowedOrigins("*")
+                .allowedMethods("*")
+                .allowedHeaders("*");
+    }
+
     @Bean
     KylinFastJsonHttpMessageConverter fastJsonHttpMessageConverter(){
 
@@ -76,13 +84,7 @@ public class WebConfig implements WebMvcConfigurer {
         return fastJsonHttpMessageConverter;
     }
 
-    @Override
-    public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/**")
-                .allowedOrigins("*")
-                .allowedMethods("*")
-                .allowedHeaders("*");
-    }
+
 
 //    @Bean
 //    public FilterRegistrationBean<ApiLogFilter> myFilterRegistration() {

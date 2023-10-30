@@ -38,13 +38,11 @@ public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
     protected Date createTime;
 
     /** 更新者ID */
-    @JSONField(serialize=false)
     @TableField(fill = FieldFill.INSERT_UPDATE)
     @ApiModelProperty(hidden = true)
     protected Long updateBy;
 
     /** 更新时间 */
-    @JSONField(serialize=false)
     @TableField(fill = FieldFill.INSERT_UPDATE)
     @ApiModelProperty(hidden = true)
     protected Date updateTime;

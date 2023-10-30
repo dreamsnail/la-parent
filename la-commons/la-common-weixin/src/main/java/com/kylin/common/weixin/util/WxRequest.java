@@ -26,7 +26,9 @@ public class WxRequest {
     public static JSONObject get(String url){
         long begin = System.currentTimeMillis();
         String result = "";
-        url = WechatConstants.WX_API_URL + url;
+        if(!url.startsWith("http")) {
+            url = WechatConstants.WX_API_URL + url;
+        }
         try {
             result = HttpClientUtils.get(url);
             return JSONObject.parseObject(result);

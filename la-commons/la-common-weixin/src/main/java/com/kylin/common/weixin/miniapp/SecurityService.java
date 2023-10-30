@@ -2,6 +2,7 @@ package com.kylin.common.weixin.miniapp;
 
 import com.alibaba.fastjson.JSONObject;
 import com.kylin.common.weixin.util.WxRequest;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * @author wuhao
@@ -19,16 +20,21 @@ public class SecurityService {
      * @param content 文本内容
      * @param scene 场景值：场景枚举值（1 资料；2 评论；3 论坛；4 社交日志）
      * @param openid 用户openid
+     * @param appid 资源复用时，需要填写
      *
      * @version 1.0  by wuhao at 2019-03-04
      */
-    public static JSONObject msgSecCheck(String content, int scene, String openid){
+    public static JSONObject msgSecCheck(String content, int scene, String openid, String appid){
         JSONObject params = new JSONObject();
         params.put("openid",openid);
         params.put("scene",scene);
         params.put("version",2);
         params.put("content",content);
-        return WxRequest.post(ACCESS_TOKEN_URL, params.toJSONString());
+        String url = ACCESS_TOKEN_URL;
+        if(StringUtils.isNotBlank(appid)) {
+            url += "?from=" + appid;
+        }
+        return WxRequest.post(url, params.toJSONString());
     }
 
 }

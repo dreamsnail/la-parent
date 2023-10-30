@@ -213,7 +213,10 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertBatch(Collection<T> entityList){
-        return insertBatch(entityList,entityList.size());
+        int count =  insertBatch(entityList,entityList.size());
+        // 清除缓存信息
+        this.clearCache();
+        return count;
     }
 
     /**
@@ -229,6 +232,8 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
         String sqlStatement = getSqlStatement(SqlMethod.INSERT_ONE);
         boolean isSuccess = executeBatch(entityList, batchSize, (sqlSession, entity) -> sqlSession.insert(sqlStatement, entity));
         if(isSuccess) {
+            // 清除缓存信息
+            this.clearCache();
             return entityList.size();
         } else {
             return 0;
@@ -244,7 +249,10 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateBatchById(Collection<T> entityList){
-        return updateBatchById(entityList, entityList.size());
+        int count = updateBatchById(entityList, entityList.size());
+        // 清除缓存信息
+        this.clearCache();
+        return count;
     }
 
     /**
@@ -265,6 +273,8 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
             sqlSession.update(sqlStatement, param);
         });
         if(isSuccess) {
+            // 清除缓存信息
+            this.clearCache();
             return entityList.size();
         } else {
             return 0;
@@ -280,6 +290,8 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBatchIds(List<Serializable> ids){
+        // 清除缓存信息
+        this.clearCache();
         return mapper.deleteBatchIds(ids);
     }
 

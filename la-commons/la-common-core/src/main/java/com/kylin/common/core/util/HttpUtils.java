@@ -141,6 +141,23 @@ public class HttpUtils {
 	}
 
 	/**
+	 * post请求
+	 * @param data 数据字符串，一般是加密的
+	 * @return
+	 * @author wuhao
+	 * @version 1.0.0 - 2023/8/13
+	 */
+	public static String post(String url, String data) {
+		HttpPost httpPost = new HttpPost(url);
+		RequestConfig requestConfig = RequestConfig.custom().setConnectionRequestTimeout(Timeout.ofMilliseconds(60000)).build();
+		httpPost.setConfig(requestConfig);
+		// 请求数据
+		StringEntity stringEntity = new StringEntity(data, StandardCharsets.UTF_8);
+		httpPost.setEntity(stringEntity);
+		return executeRequest(httpPost);
+	}
+
+	/**
 	 * 上传文件
 	 * @param url 上传地址
 	 * @param file 二进制文件

@@ -7,6 +7,7 @@ import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.security.SecurityService;
 import com.kylin.common.core.util.ServletUtils;
 import com.kylin.common.core.util.SpringUtils;
+import org.springframework.util.StringUtils;
 import org.springframework.web.util.ContentCachingRequestWrapper;
 import org.springframework.web.util.WebUtils;
 
@@ -33,66 +34,75 @@ public class ApiLogFilter implements Filter {
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
-        long startTime = System.currentTimeMillis();
-        ResponseWrapper responseWrapper = new ResponseWrapper((HttpServletResponse) response);
-        HttpServletRequest httpRequest = (HttpServletRequest) request;
+        if("application/json".equals(request.getContentType())) {
+            long startTime = System.currentTimeMillis();
+            ResponseWrapper responseWrapper = new ResponseWrapper((HttpServletResponse) response);
+            HttpServletRequest httpRequest = (HttpServletRequest) request;
 
-        String requestParams = "";
-        if (httpRequest.getMethod().equalsIgnoreCase("POST")) {
-            ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(httpRequest);
-            chain.doFilter(wrappedRequest, responseWrapper);
+            String requestParams = "";
+            if (httpRequest.getMethod().equalsIgnoreCase("POST")) {
+                ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(httpRequest);
+                chain.doFilter(wrappedRequest, responseWrapper);
 
-            requestParams = getRequestBody(wrappedRequest);
-            // do something with the request body
-        } else {
-            requestParams = JSONObject.toJSONString(WebUtils.getParametersStartingWith(httpRequest, ""));
-            chain.doFilter(httpRequest, responseWrapper);
+                requestParams = getRequestBody(wrappedRequest);
+                // do something with the request body
+            } else {
+                requestParams = JSONObject.toJSONString(WebUtils.getParametersStartingWith(httpRequest, ""));
+                chain.doFilter(httpRequest, responseWrapper);
+            }
+
+            long endTime = System.currentTimeMillis();
+
+            // 获取response返回的内容并重新写入response
+            String result = responseWrapper.getResponseData(response.getCharacterEncoding());
+            response.getOutputStream().write(result.getBytes());
+
+            ResultBean resultBean = null;
+            try {
+                // 空的时候，可能是回调类接口地址，对方需要的不是标准的resultbean格式
+                if (!StringUtils.hasText(result)) {
+                    resultBean = new ResultBean(0, "成功，非标准resultbean格式");
+                } else {
+                    resultBean = JSON.parseObject(result, ResultBean.class);
+                }
+            } catch (Exception e) {
+                resultBean = new ResultBean(-2, "解析异常,具体接口返回数据可参考result");
+            }
+
+            RsaAspect rsaAspect = new RsaAspect();
+            InetAddress addr = InetAddress.getLocalHost();
+            SecurityService securityService = SpringUtils.getBean(SecurityService.class);
+
+            // 可能返回的不是json字符串，需要做处理
+            JSONObject resultJson = new JSONObject();
+            try {
+                resultJson = JSONObject.parseObject(result);
+            } catch (Exception e) {
+                resultJson.put("data", result);
+            }
+
+            ApiLog apiLog = ApiLog.builder()
+                    .code(resultBean.getCode())
+                    .msg(resultBean.getMsg())
+                    .times(endTime - startTime)
+                    .params(JSON.parseObject(requestParams))
+                    .decryptParams(JSON.parseObject(ApiLogThreadLocal.getContext().getDecryptParams()))
+                    .result(resultJson)
+                    .url(httpRequest.getRequestURI())
+                    .method(httpRequest.getMethod())
+                    .exception(ApiLogThreadLocal.getContext().getException())
+                    .ip(addr.getHostAddress())
+                    .userIp(ServletUtils.getIpAddr((HttpServletRequest) request))
+                    .userId(securityService == null ? null : (Long) securityService.getUserId())
+                    .build();
+
+            ApiLogHandler apiLogHandler = SpringUtils.getBean(ApiLogHandler.class);
+            apiLogHandler.handle(apiLog);
+
+            ApiLogThreadLocal.remove();
+        }else {
+            chain.doFilter(request, response);
         }
-
-        long endTime = System.currentTimeMillis();
-
-        // 获取response返回的内容并重新写入response
-        String result = responseWrapper.getResponseData(response.getCharacterEncoding());
-        response.getOutputStream().write(result.getBytes());
-
-        ResultBean resultBean = null;
-        try {
-            resultBean = JSON.parseObject(result, ResultBean.class);
-        }catch (Exception e) {
-            resultBean = new ResultBean(-2, "解析异常,具体接口返回数据可参考result");
-        }
-
-        RsaAspect rsaAspect = new RsaAspect();
-        InetAddress addr = InetAddress.getLocalHost();
-        SecurityService securityService = SpringUtils.getBean(SecurityService.class);
-
-        // 可能返回的不是json字符串，需要做处理
-        JSONObject resultJson = new JSONObject();
-        try {
-            resultJson = JSONObject.parseObject(result);
-        }catch (Exception e) {
-            resultJson.put("data", result);
-        }
-
-        ApiLog apiLog = ApiLog.builder()
-                .code(resultBean.getCode())
-                .msg(resultBean.getMsg())
-                .times(endTime - startTime)
-                .params(JSON.parseObject(requestParams))
-                .decryptParams(JSON.parseObject(ApiLogThreadLocal.getContext().getDecryptParams()))
-                .result(resultJson)
-                .url(httpRequest.getRequestURI())
-                .method(httpRequest.getMethod())
-                .exception(ApiLogThreadLocal.getContext().getException())
-                .ip(addr.getHostAddress())
-                .userIp(ServletUtils.getIpAddr((HttpServletRequest) request))
-                .userId(securityService == null? null: (Long) securityService.getUserId())
-                .build();
-
-        ApiLogHandler apiLogHandler = SpringUtils.getBean(ApiLogHandler.class);
-        apiLogHandler.handle(apiLog);
-
-        ApiLogThreadLocal.remove();
 
     }
 

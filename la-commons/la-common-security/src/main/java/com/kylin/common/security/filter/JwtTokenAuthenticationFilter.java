@@ -48,9 +48,13 @@ public class JwtTokenAuthenticationFilter extends OncePerRequestFilter {
 
         // 1.获取Token字符串，token 置于 header 里
         String token = request.getHeader("token");
+        if(!StringUtils.hasText(token)) {
+            token = request.getHeader("Sec-WebSocket-Protocol");
+        }
         if (!StringUtils.hasText(token)) {
             token = request.getParameter("token");
         }
+
         if(!StringUtils.hasText(token)) {
             //放行，让后面的过滤器去处理
             chain.doFilter(request, response);
