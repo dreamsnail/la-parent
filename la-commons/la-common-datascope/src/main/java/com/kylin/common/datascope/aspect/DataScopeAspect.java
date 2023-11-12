@@ -148,8 +148,8 @@ public class DataScopeAspect
             else if (DATA_SCOPE_DEPT_AND_CHILD.equals(dataScope))
             {
                 sqlString.append(String.format(
-                        " OR %s.id IN ( SELECT dept_id FROM sys_dept WHERE dept_id = %s or find_in_set( %s , ancestors ) )",
-                        deptAlias, user.getDeptId(), user.getDeptId()));
+                        " OR %sdept_id IN ( SELECT dept_id FROM sys_dept WHERE dept_id = %s or find_in_set( %s , ancestors ) )",
+                        StringUtils.isNotEmpty(deptAlias)? deptAlias + "." : "", user.getDeptId(), user.getDeptId()));
             }
             else if (DATA_SCOPE_SELF.equals(dataScope))
             {

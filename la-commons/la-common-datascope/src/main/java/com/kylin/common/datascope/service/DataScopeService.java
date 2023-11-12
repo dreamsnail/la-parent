@@ -23,7 +23,7 @@ import java.util.List;
 public class DataScopeService
 {
     /** redis可以需要和la-system中保持一致 */
-    private static final String ROLE_LIST_KEY = "sys:role:ist";
+    private static final String ROLE_LIST_KEY = "sys:role:list";
     private static final long EXPIRE_TIME = 24 * 60 * 60 ;
 
     @Autowired
