@@ -2,12 +2,17 @@ package com.kylin.common.core.filter;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.kylin.common.core.annotation.NoApiInterceptor;
 import com.kylin.common.core.annotation.aspect.RsaAspect;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.security.SecurityService;
 import com.kylin.common.core.util.ServletUtils;
 import com.kylin.common.core.util.SpringUtils;
 import org.springframework.util.StringUtils;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.HandlerExecutionChain;
+import org.springframework.web.servlet.HandlerMapping;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import org.springframework.web.util.ContentCachingRequestWrapper;
 import org.springframework.web.util.WebUtils;
 
@@ -15,6 +20,7 @@ import javax.servlet.*;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.net.InetAddress;
 import java.nio.charset.StandardCharsets;
 
@@ -38,6 +44,13 @@ public class ApiLogFilter implements Filter {
             long startTime = System.currentTimeMillis();
             ResponseWrapper responseWrapper = new ResponseWrapper((HttpServletResponse) response);
             HttpServletRequest httpRequest = (HttpServletRequest) request;
+
+            // 检查请求方法上是否存在NoApiInterceptor注解
+            HandlerExecutionChain executionChain = getHandlerExecutionChain(httpRequest);
+            if (executionChain != null && hasNoApiInterceptorAnnotation(executionChain)) {
+                chain.doFilter(request, response);
+                return;
+            }
 
             String requestParams = "";
             if (httpRequest.getMethod().equalsIgnoreCase("POST")) {
@@ -109,6 +122,29 @@ public class ApiLogFilter implements Filter {
     @Override
     public void init(FilterConfig fConfig) throws ServletException {
 
+    }
+
+    // 辅助方法，用于获取请求的HandlerExecutionChain
+    private HandlerExecutionChain getHandlerExecutionChain(HttpServletRequest request) {
+        HandlerMapping handlerMapping = SpringUtils.getBean(RequestMappingHandlerMapping.class);
+        if (handlerMapping != null) {
+            try {
+                return handlerMapping.getHandler(request);
+            } catch (Exception e) {
+                // 处理异常情况
+            }
+        }
+        return null;
+    }
+
+    // 辅助方法，检查方法上是否存在NoApiInterceptor注解
+    private boolean hasNoApiInterceptorAnnotation(HandlerExecutionChain executionChain) {
+        Object handler = executionChain.getHandler();
+        if (handler instanceof HandlerMethod) {
+            Method method = ((HandlerMethod) handler).getMethod();
+            return method.isAnnotationPresent(NoApiInterceptor.class);
+        }
+        return false;
     }
 
     private String getRequestBody(ContentCachingRequestWrapper wrappedRequest) {
