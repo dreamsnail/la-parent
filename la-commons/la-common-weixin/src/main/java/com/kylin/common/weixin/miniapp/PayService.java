@@ -1,6 +1,7 @@
 package com.kylin.common.weixin.miniapp;
 
 import com.alibaba.fastjson.JSONObject;
+import com.kylin.common.weixin.miniapp.domain.RefundParams;
 import com.kylin.common.weixin.miniapp.domain.UnifiedOrderParams;
 import com.kylin.common.weixin.util.WxRequest;
 
@@ -14,7 +15,7 @@ public class PayService {
     private static String UNIFIED_ORDER_URL = "/_/pay/unifiedorder";
     private static String QUERY_ORDER_URL = "/_/pay/queryorder";
     private static String CLOSE_ORDER_URL = "http://api.weixin.qq.com/_/pay/closeorder";
-    private static String REFUND_URL = "http://api.weixin.qq.com/_/pay/refund";
+    private static String REFUND_URL = "/_/pay/refund";
     private static String QUERY_REFUND_URL = "http://api.weixin.qq.com/_/pay/queryrefund";
     private static String PAY_CALLBACK_PATH = "/pay/order/callback";
     private static String REFUND_CALLBACK_PATH = "/pay/refund/callback";
@@ -45,4 +46,17 @@ public class PayService {
 
         return WxRequest.post(QUERY_ORDER_URL, params.toJSONString());
     }
+
+    /**
+     * 申请退款
+     * @param refundParams 退款接口参数
+     * @return
+     * @author wuhao
+     * @version 1.0.0 - 2023/4/10
+     */
+    public static JSONObject refund(RefundParams refundParams){
+        return WxRequest.post(REFUND_URL,refundParams.toJson().toJSONString());
+    }
+
+
 }

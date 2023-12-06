@@ -259,7 +259,7 @@ public class HttpUtils {
 	 * @author wuhao
 	 * @version 1.0.0 - 2023/3/25
 	 */
-	private static String executeRequest(ClassicHttpRequest httpRequest) {
+	public static String executeRequest(ClassicHttpRequest httpRequest) {
 		String result = "";
 		CloseableHttpClient httpClient = createHttpClient();
 		CloseableHttpResponse response = null;
@@ -302,7 +302,7 @@ public class HttpUtils {
 	 * @author wuhao
 	 * @version 1.0.0 - 2023/3/25
 	 */
-	private static CloseableHttpClient createHttpClient() {
+	public static CloseableHttpClient createHttpClient() {
 		CloseableHttpClient httpClient;
 		// 设置超时时间
 		RequestConfig config = RequestConfig.custom()
