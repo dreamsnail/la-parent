@@ -60,7 +60,10 @@ public class ServletUtils {
 			HttpServletRequest request = getRequest();
 			if(!Objects.isNull(request)) {
 				String value = request.getParameter(name);
-				return Integer.parseInt(value);
+				if(StringUtils.isNotBlank(value)) {
+					return Integer.parseInt(value);
+				}
+				return null;
 			}
 		}catch (Exception e) {
 			e.printStackTrace();
