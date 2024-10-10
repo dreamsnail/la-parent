@@ -111,4 +111,15 @@ public class WebConfig implements WebMvcConfigurer {
     }
 
 
+//    @Bean
+//    public TenantInterceptor tenantInterceptor() {
+//        return new TenantInterceptor();
+//    }
+//
+//    @Override
+//    public void addInterceptors(InterceptorRegistry registry) {
+//        registry.addInterceptor(tenantInterceptor()).addPathPatterns("/**").order(0);
+//        // 这里的order(0)指示了将这个拦截器放在最前面，以确保它首先执行
+//    }
+
 }

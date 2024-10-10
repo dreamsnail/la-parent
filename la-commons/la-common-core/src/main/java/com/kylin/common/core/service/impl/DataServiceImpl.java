@@ -12,6 +12,7 @@ import com.kylin.common.core.service.DataService;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.binding.MapperMethod;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.Serializable;
@@ -54,7 +55,7 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
     @Override
     public T get(T entity) {
         QueryWrapper<T> queryWrapper = getQueryWrapper(entity);
-        T item =  mapper.selectOne(queryWrapper);
+        T item =  this.mapper.selectOne(queryWrapper);
 
         // 设置缓存
         if(item != null) {
@@ -77,12 +78,12 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
         // 加上sql过滤
         queryWrapper.apply(StringUtils.isNotBlank(entity.getSqlFilter()),entity.getSqlFilter());
 
-        List<T> list = mapper.selectList(queryWrapper);
+        List<T> list = this.mapper.selectList(queryWrapper);
 
         // 设置缓存数据
         this.setCache(list);
 
-        return mapper.selectList(queryWrapper);
+        return list;
     }
 
     /**
@@ -100,7 +101,7 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
         // 加上sql过滤
         queryWrapper.apply(StringUtils.isNotBlank(entity.getSqlFilter()),entity.getSqlFilter());
 
-        return mapper.selectPage(page,queryWrapper);
+        return this.mapper.selectPage(page,queryWrapper);
     }
 
     /**
@@ -112,7 +113,7 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
      */
     @Override
     public int insert(T entity) {
-        int count = mapper.insert(entity);
+        int count = this.mapper.insert(entity);
         // 清除缓存信息
         this.clearCache();
         return count;
@@ -127,7 +128,7 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
      */
     @Override
     public int update(T entity) {
-        int count = mapper.updateById(entity);
+        int count = this.mapper.updateById(entity);
         // 清除缓存信息
         this.clearCache();
         return count;
@@ -161,7 +162,7 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
      */
     @Override
     public int delete(Serializable id) {
-        int count = mapper.deleteById(id);
+        int count = this.mapper.deleteById(id);
         // 清除缓存信息
         this.clearCache();
         return count;
@@ -181,7 +182,7 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
         updateWrapper.set("status", status)
                 .eq("id", id);
 
-        int count = mapper.update(null, updateWrapper);
+        int count = this.mapper.update(null, updateWrapper);
         // 清除缓存信息
         this.clearCache();
         return count;
@@ -197,7 +198,7 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
     public int removeByMap(Map<String, Object> columnMap) {
         com.baomidou.mybatisplus.core.toolkit.Assert.notEmpty(columnMap, "error: columnMap must not be empty");
 
-        int count = mapper.deleteByMap(columnMap);
+        int count = this.mapper.deleteByMap(columnMap);
         // 清除缓存信息
         this.clearCache();
         return count;
@@ -292,7 +293,7 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
     public int deleteBatchIds(List<Serializable> ids){
         // 清除缓存信息
         this.clearCache();
-        return mapper.deleteBatchIds(ids);
+        return this.mapper.deleteBatchIds(ids);
     }
 
     /**

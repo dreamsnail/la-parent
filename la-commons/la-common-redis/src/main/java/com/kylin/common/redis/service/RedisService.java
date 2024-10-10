@@ -114,10 +114,10 @@ public class RedisService {
      * @param collection 多个对象
      * @return
      */
-    public <T> long deleteObject(final Collection<T> collection)
-    {
-        return redisTemplate.delete(collection);
-    }
+//    public <T> long deleteObject(final Collection<T> collection)
+//    {
+//        return redisTemplate.delete(collection);
+//    }
 
     /**
      * 缓存List数据
@@ -155,9 +155,9 @@ public class RedisService {
      * 列表获取
      * @return
      */
-    public List<Object> lRange(String k, long l, long l1){
+    public List<Object> lRange(String key, long l, long l1){
         ListOperations<String, Object> list = redisTemplate.opsForList();
-        return list.range(k,l,l1);
+        return list.range(key,l,l1);
     }
     /**
      * 缓存Set

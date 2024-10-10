@@ -3,11 +3,13 @@ package com.kylin.common.security.config;
 import com.kylin.common.core.filter.ApiLogFilter;
 import com.kylin.common.security.filter.JwtLoginAuthenticationFilter;
 import com.kylin.common.security.filter.JwtTokenAuthenticationFilter;
+import com.kylin.common.security.filter.TenantFilter;
 import com.kylin.common.security.provider.CustomAuthenticationProvider;
 import com.kylin.common.security.service.CaptchaService;
 import com.kylin.common.security.service.UserDetailsServiceImpl;
 import com.kylin.common.security.service.handler.LoginHandlerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -32,6 +34,9 @@ public class HttpSecurityConfig extends AbstractHttpConfigurer<HttpSecurityConfi
     @Autowired
     LoginHandlerFactory loginHandlerFactory;
 
+    @Autowired
+    private ApplicationContext applicationContext;
+
     @Override
     public void configure(HttpSecurity builder) {
 
@@ -51,5 +56,12 @@ public class HttpSecurityConfig extends AbstractHttpConfigurer<HttpSecurityConfi
 
         // 添加全局日志拦截
         builder.addFilterBefore(new ApiLogFilter(), DisableEncodeUrlFilter.class);
+
+        // 租户拦截器
+        if(applicationContext.containsBean("tenantFilter")) {
+            TenantFilter tenantFilter = applicationContext.getBean(TenantFilter.class);
+            builder.addFilterBefore(tenantFilter, DisableEncodeUrlFilter.class);
+        }
+
     }
 }

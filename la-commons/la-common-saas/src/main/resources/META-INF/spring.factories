@@ -1,0 +1,5 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  com.kylin.common.saas.datasource.DataSourceAspect,\
+  com.kylin.common.saas.datasource.DataSourceManager,\
+  com.kylin.common.saas.cache.RedisServiceAspect,\
+  com.kylin.common.saas.configuration.SaaSAutoConfiguration

@@ -5,7 +5,7 @@
     <parent>
         <groupId>com.kylin</groupId>
         <artifactId>la-parent</artifactId>
-        <version>2.6.0</version>
+        <version>2.6.1</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
@@ -21,6 +21,7 @@
         <module>la-common-kafka</module>
         <module>la-common-mongodb</module>
         <module>la-common-swagger</module>
+        <module>la-common-saas</module>
 
         <!-- 依赖api-->
         <module>la-common-security</module>

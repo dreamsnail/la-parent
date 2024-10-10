@@ -6,6 +6,7 @@ package com.kylin.common.redis.keys;
  * @version 1.0 - 2021/7/14
  */
 public interface AbstractRedisKeys {
+
     /** 默认过期时间：1天 */
     long DEFAULT_EXPIRE_TIME = 60*60*24L;
 

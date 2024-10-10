@@ -32,7 +32,7 @@ public abstract class BaseServiceImpl<M extends BaseMapper<T>, T>  implements Ba
 
     @Override
     public M getBaseMapper() {
-        return mapper;
+        return this.mapper;
     }
 
     protected Class<?> entityClass = currentModelClass();
@@ -61,14 +61,14 @@ public abstract class BaseServiceImpl<M extends BaseMapper<T>, T>  implements Ba
     @Override
     public T getOne(Wrapper<T> queryWrapper, boolean throwEx) {
         if (throwEx) {
-            return mapper.selectOne(queryWrapper);
+            return this.mapper.selectOne(queryWrapper);
         }
-        return SqlHelper.getObject(log, mapper.selectList(queryWrapper));
+        return SqlHelper.getObject(log, this.mapper.selectList(queryWrapper));
     }
 
     @Override
     public Map<String, Object> getMap(Wrapper<T> queryWrapper) {
-        return SqlHelper.getObject(log, mapper.selectMaps(queryWrapper));
+        return SqlHelper.getObject(log, this.mapper.selectMaps(queryWrapper));
     }
 
     /**

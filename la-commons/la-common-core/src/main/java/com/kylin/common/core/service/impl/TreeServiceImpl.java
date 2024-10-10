@@ -3,17 +3,20 @@ package com.kylin.common.core.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import com.kylin.common.core.mapper.TreeMapper;
 import com.kylin.common.core.entity.DataEntity;
 import com.kylin.common.core.entity.TreeEntity;
 import com.kylin.common.core.exception.CheckException;
+import com.kylin.common.core.mapper.TreeMapper;
 import com.kylin.common.core.service.TreeService;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.Serializable;
-import java.util.*;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -56,7 +59,7 @@ public abstract class TreeServiceImpl<M extends TreeMapper<T>, T extends TreeEnt
     @Override
     public T get(T entity) {
         QueryWrapper<T> queryWrapper = getQueryWrapper(entity);
-        T item =  mapper.selectOne(queryWrapper);
+        T item =  this.mapper.selectOne(queryWrapper);
 
         // 设置缓存
         if(item != null) {
@@ -79,12 +82,12 @@ public abstract class TreeServiceImpl<M extends TreeMapper<T>, T extends TreeEnt
         // 加上sql过滤
         queryWrapper.apply(StringUtils.isNotBlank(entity.getSqlFilter()),entity.getSqlFilter());
 
-        List<T> list = mapper.selectList(queryWrapper);
+        List<T> list = this.mapper.selectList(queryWrapper);
 
         // 设置缓存数据
         this.setCache(list);
 
-        return mapper.selectList(queryWrapper);
+        return list;
     }
 
     /**
@@ -97,7 +100,7 @@ public abstract class TreeServiceImpl<M extends TreeMapper<T>, T extends TreeEnt
     @Transactional(rollbackFor = Exception.class)
     public int insert(T entity) {
         // 保存信息
-        int count = mapper.insert(this.generateTreeEntity(entity));
+        int count = this.mapper.insert(this.generateTreeEntity(entity));
         // 清除缓存信息
         this.clearCache();
         return count;
@@ -128,7 +131,7 @@ public abstract class TreeServiceImpl<M extends TreeMapper<T>, T extends TreeEnt
         }
 
         // 更新信息
-        int count = mapper.updateById(this.generateTreeEntity(entity));
+        int count = this.mapper.updateById(this.generateTreeEntity(entity));
 
         // 更新所有子节点信息（父节点列表，名称全路径，，排序列表,层级）  通过截取的方式替换,前面截掉换现有
         T oldEntity = getById(entity.getId());
@@ -149,7 +152,6 @@ public abstract class TreeServiceImpl<M extends TreeMapper<T>, T extends TreeEnt
      * @version 1.0  by wuhao at 2019-08-13
      */
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public int save(T entity) {
         if(ObjectUtils.isEmpty(entity.getId())){
             entity.perInsert();
@@ -189,7 +191,7 @@ public abstract class TreeServiceImpl<M extends TreeMapper<T>, T extends TreeEnt
     public List<T> listChildren(Serializable id) {
         QueryWrapper<T> where = new QueryWrapper<>();
         where.like(PARENT_IDS_FIELD, id + ",");
-        return mapper.selectList(where);
+        return this.mapper.selectList(where);
     }
 
     /**
