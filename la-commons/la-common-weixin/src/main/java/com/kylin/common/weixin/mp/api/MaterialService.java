@@ -1,6 +1,6 @@
 package com.kylin.common.weixin.mp.api;
 
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson2.JSONObject;
 import com.kylin.common.weixin.mp.enums.MsgType;
 import com.kylin.common.weixin.util.WxRequest;
 import org.apache.commons.lang3.StringUtils;

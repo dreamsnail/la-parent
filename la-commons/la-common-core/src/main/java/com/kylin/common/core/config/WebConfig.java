@@ -1,7 +1,7 @@
 package com.kylin.common.core.config;
 
-import com.alibaba.fastjson.serializer.SerializerFeature;
-import com.alibaba.fastjson.support.config.FastJsonConfig;
+import com.alibaba.fastjson2.JSONWriter;
+import com.alibaba.fastjson2.support.config.FastJsonConfig;
 import com.kylin.common.core.config.support.KylinFastJsonHttpMessageConverter;
 import com.kylin.common.core.filter.ApiLogHandler;
 import com.kylin.common.core.filter.DefaultApiLoginHandler;
@@ -44,7 +44,6 @@ public class WebConfig implements WebMvcConfigurer {
 
         KylinFastJsonHttpMessageConverter fastJsonHttpMessageConverter =new KylinFastJsonHttpMessageConverter();
 
-
         FastJsonConfig config= new FastJsonConfig();
 
         // mmodify by wuhao at 20210508 为了解决前端精度丢失问题
@@ -61,16 +60,14 @@ public class WebConfig implements WebMvcConfigurer {
         config.setDateFormat("yyyy-MM-dd HH:mm:ss");
         //数据编码
         config.setCharset(StandardCharsets.UTF_8);
-        config.setSerializerFeatures(
+        config.setWriterFeatures(
                 ///SerializerFeature.WriteClassName,//是否在生成的json中输出类名
                 //SerializerFeature.WriteMapNullValue,//是否输出value为null的字符串
                 //生成的json格式化
-                SerializerFeature.PrettyFormat,
-                //SerializerFeature.WriteNullListAsEmpty,//空集合输出【】而非null
-                //禁用FastJson的“循环引用检测”特性
-                SerializerFeature.DisableCircularReferenceDetect,
+                JSONWriter.Feature.PrettyFormat,
+//                JSONWriter.Feature.WriteNullListAsEmpty,//空集合输出[]而非null
                 //空字符串输出“”而不是null
-                SerializerFeature.WriteNullStringAsEmpty
+                JSONWriter.Feature.WriteNullStringAsEmpty
         );
 
         //配置完之后还需要在config里面响应一下编码

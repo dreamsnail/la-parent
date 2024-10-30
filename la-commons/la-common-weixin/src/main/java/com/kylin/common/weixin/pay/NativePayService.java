@@ -1,6 +1,6 @@
 package com.kylin.common.weixin.pay;
 
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson2.JSONObject;
 import com.kylin.common.weixin.util.WxRequest;
 
 /**
@@ -29,7 +29,7 @@ public class NativePayService {
      * @author wuhao
      * @version 1.0.0 - 2023/5/26
      */
-    public static JSONObject order(String appid, String mchid, String description,String out_trade_no, String notify_url, Long price, String userIp){
+    public static JSONObject order(String appid, String mchid, String description, String out_trade_no, String notify_url, Long price, String userIp){
         JSONObject params = new JSONObject();
         params.put("appid",appid);
         params.put("mchid",mchid);

@@ -1,7 +1,7 @@
 package com.kylin.common.weixin.miniapp.domain;
 
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -39,7 +39,7 @@ public class UnifiedOrderParams {
     private String path;
 
 
-    public JSON toJson() {
+    public JSONObject toJson() {
         JSONObject json = new JSONObject();
         json.put("body",this.body);
         json.put("openid",this.openid);

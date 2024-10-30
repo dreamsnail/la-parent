@@ -1,7 +1,5 @@
 package com.kylin.common.weixin.mp.bean.message;
 
-import com.alibaba.fastjson.JSONObject;
-import com.alibaba.fastjson.annotation.JSONField;
 import com.kylin.common.weixin.mp.enums.MsgType;
 import lombok.Data;
 

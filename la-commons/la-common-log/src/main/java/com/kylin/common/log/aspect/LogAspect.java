@@ -1,6 +1,6 @@
 package com.kylin.common.log.aspect;
 
-import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson2.JSON;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.domain.OperLog;
 import com.kylin.common.log.enums.BusinessStatus;

@@ -1,6 +1,6 @@
 package com.kylin.common.weixin.mp.bean.template;
 
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson2.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -85,7 +85,7 @@ public class Template {
         json.put("template_id", this.templateId);
         json.put("url", this.url);
         json.put("topcolor", this.topcolor);
-        json.put("miniprogram", JSONObject.toJSON(this.miniProgram));
+        json.put("miniprogram", JSONObject.toJSONString(this.miniProgram));
         JSONObject data = new JSONObject();
         for (int i = 0; i < this.datas.size(); i++) {
             JSONObject remark = new JSONObject();

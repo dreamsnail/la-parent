@@ -1,5 +1,7 @@
 package com.kylin.common.core.entity;
 
+import com.alibaba.fastjson2.JSONWriter;
+import com.alibaba.fastjson2.annotation.JSONField;
 import com.baomidou.mybatisplus.annotation.OrderBy;
 import com.baomidou.mybatisplus.annotation.TableField;
 
@@ -39,6 +41,7 @@ public abstract class TreeEntity<T extends TreeEntity<?>> extends DataEntity<T>{
 
     /** 子节点列表 */
     @TableField(exist =  false)
+    @JSONField(serializeFeatures = {JSONWriter.Feature.NotWriteEmptyArray})
     private List<T> children = new ArrayList<>();
 
     protected TreeEntity() {}
@@ -89,6 +92,7 @@ public abstract class TreeEntity<T extends TreeEntity<?>> extends DataEntity<T>{
     public void setTreeLabels(String treeLabels) {
         this.treeLabels = treeLabels;
     }
+
 
     public List<T> getChildren() {
         return children;

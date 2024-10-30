@@ -1,7 +1,8 @@
 package com.kylin.common.util;
 
-import com.alibaba.fastjson.JSONObject;
-import com.alibaba.fastjson.serializer.SimplePropertyPreFilter;
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
+import com.alibaba.fastjson2.filter.SimplePropertyPreFilter;
 
 /**
  * fastJson工具类
@@ -20,7 +21,7 @@ public class JsonUtils {
      */
     public static String filter(Object object, String... fields) {
         SimplePropertyPreFilter filter = new SimplePropertyPreFilter(object.getClass(), fields);
-        return JSONObject.toJSONString(object,filter);
+        return JSON.toJSONString(object,filter, null);
     }
 
     /**
@@ -33,6 +34,6 @@ public class JsonUtils {
      */
     public static String filter(Object object, Class clazz, String... fields) {
         SimplePropertyPreFilter filter = new SimplePropertyPreFilter(clazz, fields);
-        return JSONObject.toJSONString(object,filter);
+        return JSON.toJSONString(object,filter, null);
     }
 }

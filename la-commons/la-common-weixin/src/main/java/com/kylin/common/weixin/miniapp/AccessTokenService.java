@@ -1,7 +1,7 @@
 package com.kylin.common.weixin.miniapp;
 
 
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson2.JSONObject;
 import com.kylin.common.weixin.util.WxRequest;
 
 /**

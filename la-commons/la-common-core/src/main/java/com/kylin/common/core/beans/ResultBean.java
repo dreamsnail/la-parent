@@ -1,7 +1,7 @@
 
 package com.kylin.common.core.beans;
 
-import com.alibaba.fastjson.annotation.JSONField;
+import com.alibaba.fastjson2.annotation.JSONField;
 import com.kylin.common.core.annotation.JSONSerialized;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
