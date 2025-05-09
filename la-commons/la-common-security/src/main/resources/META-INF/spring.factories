@@ -10,4 +10,6 @@ org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
   com.kylin.common.security.handler.AccessDeniedHandlerImpl,\
   com.kylin.common.security.handler.LogoutHandlerImpl,\
   com.kylin.common.security.handler.LogoutSuccessHandlerImpl,\
-  com.kylin.common.security.exception.GlobalExceptionHandler
+  com.kylin.common.security.exception.GlobalExceptionHandler,\
+  com.kylin.common.security.feign.FeignConfig,\
+  com.kylin.common.security.feign.FeignRequestInterceptor

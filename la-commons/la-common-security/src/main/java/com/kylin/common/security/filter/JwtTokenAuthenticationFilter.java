@@ -23,6 +23,8 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Objects;
 
+import static com.kylin.common.security.util.Constant.TOKEN_HEADER;
+
 /**
  * 自定义认证过滤器
  * @author wuhao
@@ -47,7 +49,7 @@ public class JwtTokenAuthenticationFilter extends OncePerRequestFilter {
 //        }
 
         // 1.获取Token字符串，token 置于 header 里
-        String token = request.getHeader("token");
+        String token = request.getHeader(TOKEN_HEADER);
         if(!StringUtils.hasText(token)) {
             token = request.getHeader("Sec-WebSocket-Protocol");
         }

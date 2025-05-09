@@ -94,6 +94,7 @@ public class ExceptionHandlerAdvice {
 	 */
 	@ExceptionHandler({HttpMessageNotReadableException.class})
 	public ResultBean<Serializable> messageExceptionHandler(HttpMessageNotReadableException e) {
+		log.error(e.getMessage());
 		return new ResultBean<>(GlobalResultCode.BAD_REQUEST.getCode(),"参数转换异常，请检查参数！");
 	}
 

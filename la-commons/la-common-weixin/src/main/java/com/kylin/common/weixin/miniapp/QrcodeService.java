@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSONObject;
 import com.kylin.common.core.util.HttpUtils;
 import com.kylin.common.weixin.util.WechatConstants;
 import com.kylin.common.weixin.util.WxRequest;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
@@ -35,7 +36,7 @@ public class QrcodeService {
      * @author wuhao
      * @version 1.0.0 - 2023/4/15
      */
-    public static byte[] getWxaCodeUnlimit(String scene , String page,String envVersion) {
+    public static byte[] getWxaCodeUnlimit(String scene , String page,String envVersion, String accessToken) {
         long begin = System.currentTimeMillis();
         JSONObject params = new JSONObject();
         params.put("scene", scene);
@@ -43,7 +44,11 @@ public class QrcodeService {
         params.put("env_version", envVersion);
         params.put("check_path", false);
 
+
         String url = WechatConstants.WX_API_URL  + WX_ACODE_UNLIMIT;
+        if(StringUtils.isNotBlank(accessToken)) {
+            url = url + "?access_token=" + accessToken;
+        }
         CloseableHttpClient httpClient = HttpUtils.createHttpClient();
         HttpPost httpPost = new HttpPost(url);
         String result = "";

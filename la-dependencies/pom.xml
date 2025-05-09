@@ -445,6 +445,13 @@
                 <version>${la.version}</version>
             </dependency>
 
+            <!-- 缓存服务 -->
+            <dependency>
+                <groupId>com.kylin</groupId>
+                <artifactId>la-common-message</artifactId>
+                <version>${la.version}</version>
+            </dependency>
+
             <!-- 微信开发包 -->
             <dependency>
                 <groupId>com.kylin</groupId>

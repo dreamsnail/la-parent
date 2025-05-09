@@ -1,0 +1,4 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  com.kylin.common.message.sender.impl.EmailMessageSender,\
+  com.kylin.common.message.sender.impl.SmsMessageSender
+  

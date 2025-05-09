@@ -94,7 +94,7 @@ public class DataScopeAspect
             if (!"admin".equals(loginUser.getUsername()))
             {
                 dataScopeFilter(joinPoint, loginUser, controllerDataScope.deptAlias(),
-                        controllerDataScope.userAlias());
+                        controllerDataScope.userAlias(), controllerDataScope.userField());
             }
         }
     }
@@ -111,8 +111,9 @@ public class DataScopeAspect
      * @param user 用户
      * @param deptAlias 部门别名
      * @param userAlias 用户别名
+     * @param userField 用户字段名
      */
-    public void dataScopeFilter(JoinPoint joinPoint, LoginUser user, String deptAlias, String userAlias)
+    public void dataScopeFilter(JoinPoint joinPoint, LoginUser user, String deptAlias, String userAlias, String userField)
     {
         StringBuilder sqlString = new StringBuilder();
 
@@ -151,16 +152,17 @@ public class DataScopeAspect
                         " %sdept_id IN ( SELECT dept_id FROM sys_dept WHERE dept_id = %s or find_in_set( %s , parent_ids ) )",
                         StringUtils.isNotEmpty(deptAlias)? deptAlias + "." : "", user.getDeptId(), user.getDeptId()));
             }
+            // 个人权限
             else if (DATA_SCOPE_SELF.equals(dataScope))
             {
                 if (StringUtils.isNotBlank(userAlias))
                 {
-                    sqlString.append(String.format(" OR %s.id = %s ", userAlias, user.getUserId()));
+                    sqlString.append(String.format(" %s.create_by = %s ", userAlias, user.getUserId()));
                 }
                 else
                 {
                     // 数据权限为仅本人且没有userAlias别名不查询任何数据
-                    sqlString.append(" OR 1=0 ");
+                    sqlString.append(String.format(" create_by = %s  ", user.getUserId()));
                 }
             }
 //        }

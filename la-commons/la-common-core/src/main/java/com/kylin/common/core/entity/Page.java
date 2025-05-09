@@ -17,11 +17,11 @@ public class Page<T> extends com.baomidou.mybatisplus.extension.plugins.paginati
     /**
      * 当前页码
      */
-    public static final String CURRENT_PAGE = "pageNum";
+    public static final String CURRENT_PAGE = "current";
     /**
      * 每页显示记录数
      */
-    public static final String LIMIT = "pageSize";
+    public static final String LIMIT = "size";
 
     /**
      * 设置分页参数

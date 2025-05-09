@@ -23,6 +23,13 @@ public class AuthorizeService {
      * @param appSecret  小程序appsecret
      * @param code 登录时获取的 code
      * @return eg.
+     *  {
+     * "openid":"xxxxxx",
+     * "session_key":"xxxxx",
+     * "unionid":"xxxxx",
+     * "errcode":0,
+     * "errmsg":"xxxxx"
+     * }
      * @version 1.0  by wuhao at 2019-11-20
      */
     public static JSONObject codeToSession(String appId,String appSecret, String code){

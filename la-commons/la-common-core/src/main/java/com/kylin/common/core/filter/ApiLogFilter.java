@@ -19,6 +19,7 @@ import org.springframework.web.util.WebUtils;
 import javax.servlet.*;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.net.InetAddress;
@@ -147,13 +148,24 @@ public class ApiLogFilter implements Filter {
         return false;
     }
 
-    private String getRequestBody(ContentCachingRequestWrapper wrappedRequest) {
-        byte[] buffer = wrappedRequest.getContentAsByteArray();
-        if (buffer.length > 0) {
-            return new String(buffer, StandardCharsets.UTF_8);
-        } else {
-            return "";
+//    private String getRequestBody(ContentCachingRequestWrapper wrappedRequest) {
+//        byte[] buffer = wrappedRequest.getContentAsByteArray();
+//        if (buffer.length > 0) {
+//            return new String(buffer, StandardCharsets.UTF_8);
+//        } else {
+//            return "";
+//        }
+//    }
+
+    private String getRequestBody(ContentCachingRequestWrapper request) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        BufferedReader reader = request.getReader();
+        char[] buff = new char[1024];
+        int len;
+        while ((len = reader.read(buff)) != -1) {
+            sb.append(buff, 0, len);
         }
+        return sb.toString();
     }
 
 }

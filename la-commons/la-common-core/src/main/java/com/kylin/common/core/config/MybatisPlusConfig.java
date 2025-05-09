@@ -18,7 +18,6 @@ import java.util.List;
  * @author wuhao
  * @version 1.0 - 2019/6/24
  */
-@ConditionalOnProperty(prefix = "la.datascope", name = "enable", havingValue = "false", matchIfMissing = true)
 @Configuration
 public class MybatisPlusConfig {
 
