@@ -82,7 +82,7 @@ la-common-weixin 是一个 Java 快速开发的微信开发工具包，提供了
 
 ```java
 import com.alibaba.fastjson2.JSONObject;
-import com.kylin.common.weixin.miniapp.AuthorizeService;
+import com.kylin.common.weixin.miniapp.api.AuthorizeApi;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -100,7 +100,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResultBean login(@RequestParam String code) {
         // 通过 code 获取用户 openid 和 session_key
-        JSONObject result = AuthorizeService.codeToSession(appId, appSecret, code);
+        JSONObject result = AuthorizeApi.codeToSession(appId, appSecret, code);
 
         // 处理登录结果
         String openid = result.getString("openid");
@@ -117,7 +117,7 @@ public class AuthController {
 
 ```java
 import com.alibaba.fastjson2.JSONObject;
-import com.kylin.common.weixin.miniapp.PhoneNumberService;
+import com.kylin.common.weixin.miniapp.api.PhoneNumberService;
 
 @RestController
 @RequestMapping("/api/v1/user")
@@ -150,7 +150,7 @@ public class UserController {
 
 ```java
 import com.kylin.common.weixin.mp.api.TemplateService;
-import com.kylin.common.weixin.mp.bean.template.Template;
+import com.kylin.common.weixin.mp.domain.template.Template;
 
 @Service
 public class NotificationService {
@@ -198,7 +198,7 @@ public class NotificationService {
 
 ```java
 import com.alibaba.fastjson2.JSONObject;
-import com.kylin.common.weixin.miniapp.PayV3Service;
+import com.kylin.common.weixin.miniapp.api.PayV3Service;
 import com.kylin.common.weixin.miniapp.domain.JsApiOrderParams;
 
 @Service
@@ -236,7 +236,7 @@ public class PaymentService {
 ### 5. 微信数据解密
 
 ```java
-import com.kylin.common.weixin.util.WxUtils;
+import com.kylin.common.weixin.common.util.WxUtils;
 
 @Service
 public class UserService {

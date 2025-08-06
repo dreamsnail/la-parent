@@ -1,9 +1,9 @@
 package com.kylin.common.weixin.mp.api;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.kylin.common.weixin.mp.bean.template.Template;
-import com.kylin.common.weixin.util.HttpClientUtils;
-import com.kylin.common.weixin.util.WxRequest;
+import com.kylin.common.weixin.mp.domain.template.Template;
+import com.kylin.common.weixin.common.util.HttpClientUtils;
+import com.kylin.common.weixin.common.util.WxRequest;
 
 /**
  * 微信模版消息服务

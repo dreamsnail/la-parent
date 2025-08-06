@@ -2,6 +2,8 @@ package com.kylin.common.log.configure;
 
 import com.kylin.common.log.service.AsyncLogService;
 import com.kylin.common.log.service.AsyncLogServiceImpl;
+import com.kylin.common.log.service.FeishuBotService;
+import com.kylin.common.log.service.FeishuBotServiceImpl;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,6 +27,19 @@ public class DefaultLogConfigure{
     public AsyncLogService logService()
     {
         return new AsyncLogServiceImpl();
+    }
+
+    /**
+     * 飞书机器人服务
+     * @return
+     * @author wuhao
+     * @since 2.8.0 - 2024/01/01
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public FeishuBotService feishuBotService()
+    {
+        return new FeishuBotServiceImpl();
     }
 
 }

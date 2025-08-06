@@ -1,0 +1,20 @@
+# 微信相关配置
+la:
+  weixin:
+    pay:
+      # 是否开启微信支付功能
+      enable: false
+      # 商户号
+      mchid: 1230000109
+      # 私钥证书路径
+      private-key-path: cert/apiclient_key.pem
+      # 证书序列号
+      merchant-serial-number: 1D92CC2345DC08D9AC531D47CC9B8C6FC4111134
+      # API V3密钥
+      api-v3key: abcdefghijklmnopqrstuvwxyz123456
+      # 支付成功回调地址
+      notify-url: https://example.com/api/pay/notify
+      # 公钥证书路径
+      pub-key-path: cert/wechatpay_public_key.pem
+      # 公钥ID
+      pub-key-id: WECHAT-PAY-PUBLIC-KEY-ID

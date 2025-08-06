@@ -139,7 +139,6 @@ public class RedisService {
     }
 
 
-
     /**
      * 获得缓存的list对象
      *
@@ -159,6 +158,37 @@ public class RedisService {
         ListOperations<String, Object> list = redisTemplate.opsForList();
         return list.range(key,l,l1);
     }
+
+    /**
+     * 从右侧插入单个元素到List
+     *
+     * @param key 缓存的键值
+     * @param value 要插入的值
+     * @return 插入后列表的长度
+     */
+    public <T> long rightPush(final String key, final T value)
+    {
+        Long count = redisTemplate.opsForList().rightPush(key, value);
+        return count == null ? 0 : count;
+    }
+
+    /**
+     * 获取List的全部内容并删除已获取的值
+     *
+     * @param key 缓存的键值
+     * @return 列表的全部内容
+     */
+    @SuppressWarnings("unchecked")
+    public <T> List<T> getAndDeleteList(final String key)
+    {
+        ListOperations<String, T> listOps = redisTemplate.opsForList();
+        List<T> result = listOps.range(key, 0, -1);
+        if (result != null && !result.isEmpty()) {
+            redisTemplate.delete(key);
+        }
+        return result;
+    }
+
     /**
      * 缓存Set
      *

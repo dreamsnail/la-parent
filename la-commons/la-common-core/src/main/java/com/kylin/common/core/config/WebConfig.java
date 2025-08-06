@@ -4,7 +4,7 @@ import com.alibaba.fastjson2.JSONWriter;
 import com.alibaba.fastjson2.support.config.FastJsonConfig;
 import com.kylin.common.core.config.support.KylinFastJsonHttpMessageConverter;
 import com.kylin.common.core.filter.ApiLogHandler;
-import com.kylin.common.core.filter.DefaultApiLoginHandler;
+import com.kylin.common.core.filter.DefaultApiLogHandler;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -104,7 +104,7 @@ public class WebConfig implements WebMvcConfigurer {
     @ConditionalOnMissingBean
     public ApiLogHandler apiLogHandler()
     {
-        return new DefaultApiLoginHandler();
+        return new DefaultApiLogHandler();
     }
 
 

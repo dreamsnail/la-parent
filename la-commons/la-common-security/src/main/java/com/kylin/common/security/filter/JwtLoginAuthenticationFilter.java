@@ -118,7 +118,7 @@ public class JwtLoginAuthenticationFilter extends AbstractAuthenticationProcessi
      */
     @Override
     protected void unsuccessfulAuthentication(HttpServletRequest request, HttpServletResponse response, AuthenticationException e) {
-        log.error(e.getMessage());
+        log.warn(e.getMessage());
         // 处理登录过程中抛出的异常，loadUserByUsername中，这里不能直接外网抛出，全局异常处理器是捕获不到的，参考：https://blog.csdn.net/weixin_45630446/article/details/120337938
         int errorCode = GlobalResultCode.UNAUTHORIZED.getCode();
         String errorMsg = "";

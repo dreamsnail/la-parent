@@ -1,3 +1,6 @@
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
   com.kylin.common.log.configure.DefaultLogConfigure,\
-  com.kylin.common.log.aspect.LogAspect
+  com.kylin.common.log.configure.ApplicationContextHolder,\
+  com.kylin.common.log.aspect.LogAspect,\
+  com.kylin.common.log.filter.TraceFilter,\
+  com.kylin.common.log.configure.TraceIdConfig

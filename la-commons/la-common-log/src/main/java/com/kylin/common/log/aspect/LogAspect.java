@@ -6,6 +6,7 @@ import com.kylin.common.log.domain.OperLog;
 import com.kylin.common.log.enums.BusinessStatus;
 import com.kylin.common.log.service.AsyncLogService;
 import com.kylin.common.log.util.LogUtils;
+import com.kylin.common.log.util.TraceUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.Signature;
@@ -88,6 +89,13 @@ public class LogAspect
             // *========数据库日志=========*//
             OperLog operLog = new OperLog();
             operLog.setOperStatus(BusinessStatus.SUCCESS.ordinal());
+            
+            // 设置链路追踪ID
+            String traceId = TraceUtils.getCurrentTraceId();
+            if (traceId != null) {
+                operLog.setTraceId(traceId);
+            }
+            
             // 请求的地址
             String ip = LogUtils.getIpAddress(LogUtils.getRequest());
             operLog.setOperIp(ip);

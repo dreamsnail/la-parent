@@ -31,7 +31,7 @@ public class ExceptionHandlerAdvice {
 
 	@ExceptionHandler(DuplicateKeyException.class)
 	public ResultBean<Serializable> handleDuplicateKeyException(DuplicateKeyException e){
-		log.error(e.getMessage(), e);
+		log.warn(e.getMessage(), e);
 		return new ResultBean<>(GlobalResultCode.BAD_REQUEST.getCode(),"数据库中已存在该记录");
 	}
 
@@ -124,7 +124,7 @@ public class ExceptionHandlerAdvice {
 	@ResponseBody
 	public ResultBean<Serializable> handleException(HttpServletRequest request,Exception e){
 		log.error("{}\n,{}", request.getRequestURI(),request.getParameterMap());
-		log.error(e.getMessage(), e);
+//		log.error(e.getMessage(), e);
 		return new ResultBean<>(GlobalResultCode.UNKNOWN_EXCEPTION);
 	}
 

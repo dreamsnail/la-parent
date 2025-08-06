@@ -8,18 +8,19 @@ import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.security.SecurityService;
 import com.kylin.common.core.util.ServletUtils;
 import com.kylin.common.core.util.SpringUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerExecutionChain;
 import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import org.springframework.web.util.ContentCachingRequestWrapper;
+import org.springframework.web.util.ContentCachingResponseWrapper;
 import org.springframework.web.util.WebUtils;
 
 import javax.servlet.*;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.net.InetAddress;
@@ -30,9 +31,21 @@ import java.nio.charset.StandardCharsets;
  * @author wuhao
  * @version 1.0 - 2023/4/23
  */
+@Slf4j
 //@WebFilter(filterName = "apiLogFilter", urlPatterns = "/**")
 //在springsecurity中添加了，所以这个地方就不要注解了
 public class ApiLogFilter implements Filter {
+
+    private static String LOCAL_IP;
+    
+    static {
+        try {
+            LOCAL_IP = InetAddress.getLocalHost().getHostAddress();
+        } catch (Exception e) {
+            LOCAL_IP = "unknown";
+            log.warn("获取本机IP失败", e);
+        }
+    }
 
     @Override
     public void destroy() {
@@ -41,10 +54,13 @@ public class ApiLogFilter implements Filter {
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
-        if("application/json".equals(request.getContentType())) {
+        HttpServletRequest httpRequest = (HttpServletRequest) request;
+        HttpServletResponse httpResponse = (HttpServletResponse) response;
+        
+        // 修复：更灵活的Content-Type检查，支持带charset的情况
+        String contentType = request.getContentType();
+        if (contentType != null && contentType.contains("application/json")) {
             long startTime = System.currentTimeMillis();
-            ResponseWrapper responseWrapper = new ResponseWrapper((HttpServletResponse) response);
-            HttpServletRequest httpRequest = (HttpServletRequest) request;
 
             // 检查请求方法上是否存在NoApiInterceptor注解
             HandlerExecutionChain executionChain = getHandlerExecutionChain(httpRequest);
@@ -53,71 +69,143 @@ public class ApiLogFilter implements Filter {
                 return;
             }
 
-            String requestParams = "";
-            if (httpRequest.getMethod().equalsIgnoreCase("POST")) {
-                ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(httpRequest);
-                chain.doFilter(wrappedRequest, responseWrapper);
+            // 包装请求和响应以便获取内容
+            ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(httpRequest);
+            ContentCachingResponseWrapper wrappedResponse = new ContentCachingResponseWrapper(httpResponse);
 
-                requestParams = getRequestBody(wrappedRequest);
-                // do something with the request body
-            } else {
-                requestParams = JSONObject.toJSONString(WebUtils.getParametersStartingWith(httpRequest, ""));
-                chain.doFilter(httpRequest, responseWrapper);
+            try {
+                // 处理请求
+                chain.doFilter(wrappedRequest, wrappedResponse);
+                
+                // 记录日志
+                recordApiLog(wrappedRequest, wrappedResponse, startTime);
+                
+            } finally {
+                // 重要：将响应内容写回原始响应
+                wrappedResponse.copyBodyToResponse();
+                // 清理线程本地变量
+                ApiLogThreadLocal.remove();
             }
+        } else {
+            chain.doFilter(request, response);
+        }
+    }
 
+    private void recordApiLog(ContentCachingRequestWrapper request, ContentCachingResponseWrapper response, long startTime) {
+        try {
             long endTime = System.currentTimeMillis();
-
-            // 获取response返回的内容并重新写入response
-            String result = responseWrapper.getResponseData(response.getCharacterEncoding());
-            response.getOutputStream().write(result.getBytes());
-
-            ResultBean resultBean = null;
+            
+            // 获取请求参数
+            String requestParams = getRequestParams(request);
+            
+            // 获取响应内容
+            String responseContent = getResponseContent(response);
+            
+            // 解析响应结果
+            ResultBean resultBean = parseResultBean(responseContent);
+            
+            // 解析响应JSON
+            JSONObject resultJson = parseResponseJson(responseContent);
+            
+            // 获取安全服务
+            SecurityService securityService = null;
             try {
-                // 空的时候，可能是回调类接口地址，对方需要的不是标准的resultbean格式
-                if (!StringUtils.hasText(result)) {
-                    resultBean = new ResultBean(0, "成功，非标准resultbean格式");
-                } else {
-                    resultBean = JSON.parseObject(result, ResultBean.class);
-                }
+                securityService = SpringUtils.getBean(SecurityService.class);
             } catch (Exception e) {
-                resultBean = new ResultBean(-2, "解析异常,具体接口返回数据可参考result");
+                log.debug("SecurityService未找到或获取失败", e);
             }
-
-            RsaAspect rsaAspect = new RsaAspect();
-            InetAddress addr = InetAddress.getLocalHost();
-            SecurityService securityService = SpringUtils.getBean(SecurityService.class);
-
-            // 可能返回的不是json字符串，需要做处理
-            JSONObject resultJson = new JSONObject();
-            try {
-                resultJson = JSONObject.parseObject(result);
-            } catch (Exception e) {
-                resultJson.put("data", result);
-            }
-
+            
+            // 构建API日志对象
             ApiLog apiLog = ApiLog.builder()
                     .code(resultBean.getCode())
                     .msg(resultBean.getMsg())
                     .times(endTime - startTime)
-                    .params(JSON.parseObject(requestParams))
-                    .decryptParams(JSON.parseObject(ApiLogThreadLocal.getContext().getDecryptParams()))
+                    .params(parseJsonSafely(requestParams))
+                    .decryptParams(parseJsonSafely(ApiLogThreadLocal.getContext().getDecryptParams()))
                     .result(resultJson)
-                    .url(httpRequest.getRequestURI())
-                    .method(httpRequest.getMethod())
+                    .url(request.getRequestURI())
+                    .method(request.getMethod())
                     .exception(ApiLogThreadLocal.getContext().getException())
-                    .ip(addr.getHostAddress())
-                    .userIp(ServletUtils.getIpAddr((HttpServletRequest) request))
-                    .userId(securityService == null ? null : (Long) securityService.getUserId())
+                    .ip(LOCAL_IP)
+                    .userIp(ServletUtils.getIpAddr(request))
+                    .userId(securityService != null ? (Long) securityService.getUserId() : null)
                     .build();
 
-            ApiLogHandler apiLogHandler = SpringUtils.getBean(ApiLogHandler.class);
-            apiLogHandler.handle(apiLog);
-
-            ApiLogThreadLocal.remove();
-        }else {
-            chain.doFilter(request, response);
+            // 处理日志
+            handleApiLog(apiLog);
+            
+        } catch (Exception e) {
+            log.error("记录API日志失败", e);
         }
-
+    }
+    
+    private String getRequestParams(ContentCachingRequestWrapper request) {
+        if ("POST".equalsIgnoreCase(request.getMethod()) || "PUT".equalsIgnoreCase(request.getMethod())) {
+            // 修复：正确使用ContentCachingRequestWrapper获取请求体
+            byte[] content = request.getContentAsByteArray();
+            if (content.length > 0) {
+                return new String(content, StandardCharsets.UTF_8);
+            }
+            return "";
+        } else {
+            // GET等其他方法获取查询参数
+            return JSONObject.toJSONString(WebUtils.getParametersStartingWith(request, ""));
+        }
+    }
+    
+    private String getResponseContent(ContentCachingResponseWrapper response) {
+        byte[] content = response.getContentAsByteArray();
+        if (content.length > 0) {
+            return new String(content, StandardCharsets.UTF_8);
+        }
+        return "";
+    }
+    
+    private ResultBean parseResultBean(String responseContent) {
+        try {
+            if (!StringUtils.hasText(responseContent)) {
+                return new ResultBean(0, "成功，非标准resultbean格式");
+            }
+            return JSON.parseObject(responseContent, ResultBean.class);
+        } catch (Exception e) {
+            log.debug("解析ResultBean失败", e);
+            return new ResultBean(-2, "解析异常,具体接口返回数据可参考result");
+        }
+    }
+    
+    private JSONObject parseResponseJson(String responseContent) {
+        try {
+            return JSONObject.parseObject(responseContent);
+        } catch (Exception e) {
+            JSONObject result = new JSONObject();
+            result.put("data", responseContent);
+            return result;
+        }
+    }
+    
+    private JSONObject parseJsonSafely(String jsonString) {
+        try {
+            return StringUtils.hasText(jsonString) ? JSON.parseObject(jsonString) : null;
+        } catch (Exception e) {
+            log.debug("解析JSON失败: {}", jsonString, e);
+            return null;
+        }
+    }
+    
+    private void handleApiLog(ApiLog apiLog) {
+        try {
+            ApiLogHandler apiLogHandler = SpringUtils.getBean(ApiLogHandler.class);
+            if (apiLogHandler != null) {
+                apiLogHandler.handle(apiLog);
+            } else {
+                // 如果没有配置ApiLogHandler，则使用默认的日志输出
+                log.info("API调用日志: {} {} - 耗时: {}ms, 状态码: {}, 用户ID: {}", 
+                    apiLog.getMethod(), apiLog.getUrl(), apiLog.getTimes(), 
+                    apiLog.getCode(), apiLog.getUserId());
+            }
+        } catch (Exception e) {
+            log.error("处理API日志失败", e);
+        }
     }
 
     @Override
@@ -127,13 +215,13 @@ public class ApiLogFilter implements Filter {
 
     // 辅助方法，用于获取请求的HandlerExecutionChain
     private HandlerExecutionChain getHandlerExecutionChain(HttpServletRequest request) {
-        HandlerMapping handlerMapping = SpringUtils.getBean(RequestMappingHandlerMapping.class);
-        if (handlerMapping != null) {
-            try {
+        try {
+            HandlerMapping handlerMapping = SpringUtils.getBean(RequestMappingHandlerMapping.class);
+            if (handlerMapping != null) {
                 return handlerMapping.getHandler(request);
-            } catch (Exception e) {
-                // 处理异常情况
             }
+        } catch (Exception e) {
+            log.debug("获取HandlerExecutionChain失败", e);
         }
         return null;
     }
@@ -147,25 +235,4 @@ public class ApiLogFilter implements Filter {
         }
         return false;
     }
-
-//    private String getRequestBody(ContentCachingRequestWrapper wrappedRequest) {
-//        byte[] buffer = wrappedRequest.getContentAsByteArray();
-//        if (buffer.length > 0) {
-//            return new String(buffer, StandardCharsets.UTF_8);
-//        } else {
-//            return "";
-//        }
-//    }
-
-    private String getRequestBody(ContentCachingRequestWrapper request) throws IOException {
-        StringBuilder sb = new StringBuilder();
-        BufferedReader reader = request.getReader();
-        char[] buff = new char[1024];
-        int len;
-        while ((len = reader.read(buff)) != -1) {
-            sb.append(buff, 0, len);
-        }
-        return sb.toString();
-    }
-
 }

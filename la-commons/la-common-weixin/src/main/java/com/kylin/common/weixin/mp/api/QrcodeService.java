@@ -2,7 +2,7 @@ package com.kylin.common.weixin.mp.api;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.kylin.common.weixin.mp.enums.QrcodeType;
-import com.kylin.common.weixin.util.WxRequest;
+import com.kylin.common.weixin.common.util.WxRequest;
 import org.apache.commons.lang3.StringUtils;
 
 /**

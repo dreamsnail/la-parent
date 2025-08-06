@@ -61,4 +61,7 @@ public class OperLog {
     /** 操作时间 */
     @JSONField(format = "yyyy-MM-dd HH:mm:ss")
     private Date operTime;
+
+    /** 链路追踪ID */
+    private String traceId;
 }
