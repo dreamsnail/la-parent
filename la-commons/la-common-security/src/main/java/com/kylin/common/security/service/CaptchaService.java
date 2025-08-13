@@ -67,7 +67,6 @@ public class CaptchaService
             }
             catch (IOException e)
             {
-                log.error(e.getMessage());
                 throw  new CaptchaException(AuthErrorMessage.CAPTCHA_CREATE_FAILED.getMessage());
             }
 
@@ -77,7 +76,7 @@ public class CaptchaService
                     .put("img", encoder.encode(os.toByteArray()));
 
         }catch (Exception e) {
-            log.error(e.getMessage());
+            log.warn(e.getMessage());
             throw  new CaptchaException(AuthErrorMessage.CAPTCHA_CREATE_FAILED.getMessage());
         }
     }

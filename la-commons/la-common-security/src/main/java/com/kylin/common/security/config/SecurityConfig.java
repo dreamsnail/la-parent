@@ -146,7 +146,6 @@ public class SecurityConfig {
                 for (Method method : methods) {
                     NoLogin noLoginOperation = AnnotationUtils.findAnnotation(method, NoLogin.class);
                     if (null != noLoginOperation) {
-                        System.out.println(noLoginOperation.value());
                         ignoreList.addAll(Arrays.asList(noLoginOperation.value()));
                     }
                 }

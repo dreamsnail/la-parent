@@ -8,6 +8,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -31,9 +32,16 @@ public class ExceptionHandlerAdvice {
 
 	@ExceptionHandler(DuplicateKeyException.class)
 	public ResultBean<Serializable> handleDuplicateKeyException(DuplicateKeyException e){
-		log.warn(e.getMessage(), e);
+		log.warn(e.getMessage());
 		return new ResultBean<>(GlobalResultCode.BAD_REQUEST.getCode(),"数据库中已存在该记录");
 	}
+
+	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+	public ResultBean<Serializable> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException e){
+		log.warn(e.getMessage());
+		return new ResultBean<>(GlobalResultCode.BAD_REQUEST.getCode(),"不支持当前请求方法");
+	}
+
 
 	/**
 	 * BeanValidate抛出异常
@@ -41,6 +49,7 @@ public class ExceptionHandlerAdvice {
 	 */
 	@ExceptionHandler(ValidationException.class)
 	public ResultBean<Serializable> handleViolationException(ValidationException e){
+		log.info("is me ====================>ValidationException");
 		log.error(e.getMessage());
 		/**String message = ((ConstraintViolationException) e).getConstraintViolations().iterator().next().getMessage();*/
 		String message = e.getLocalizedMessage();
@@ -123,7 +132,8 @@ public class ExceptionHandlerAdvice {
 	@ExceptionHandler(Exception.class)
 	@ResponseBody
 	public ResultBean<Serializable> handleException(HttpServletRequest request,Exception e){
-		log.error("{}\n,{}", request.getRequestURI(),request.getParameterMap());
+		log.info("is me ====================>");
+		log.error("{}", request.getRequestURI(),e);
 //		log.error(e.getMessage(), e);
 		return new ResultBean<>(GlobalResultCode.UNKNOWN_EXCEPTION);
 	}

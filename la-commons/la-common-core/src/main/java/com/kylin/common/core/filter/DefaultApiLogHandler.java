@@ -22,7 +22,6 @@ public class DefaultApiLogHandler implements ApiLogHandler {
     
     @Override
     public void handle(ApiLog apiLog) {
-        log.info("打印日志了。。。。。");
         logger.info("\n【接口名称】: {} \n【接口路径】：{} \n【接口入参】：{} \n【接口出参】：{} \n【接口耗时】：{} ms",
                 apiLog.getUrl(),
                 apiLog.getUrl(),
