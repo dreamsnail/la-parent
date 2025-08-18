@@ -16,16 +16,16 @@
     <modules>
         <module>la-common-core</module>
         <module>la-common-redis</module>
-        <module>la-common-utils</module>
+<!--        <module>la-common-utils</module>-->
         <module>la-common-elasticsearch</module>
         <module>la-common-kafka</module>
         <module>la-common-mongodb</module>
         <module>la-common-swagger</module>
-        <module>la-common-saas</module>
+<!--        <module>la-common-saas</module>-->
         <module>la-common-message</module>
 
         <!-- 依赖api-->
-        <module>la-common-datascope</module>
+<!--        <module>la-common-datascope</module>-->
         <module>la-common-log</module>
         <module>la-common-poi</module>
         <module>la-common-weixin</module>

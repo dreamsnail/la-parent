@@ -20,9 +20,14 @@
         <!-- Kylin Common Security -->
         <dependency>
             <groupId>com.kylin</groupId>
-            <artifactId>la-common-security</artifactId>
+            <artifactId>la-common-core</artifactId>
         </dependency>
 
+        <!-- Kylin Common Security -->
+        <dependency>
+            <groupId>com.kylin</groupId>
+            <artifactId>la-common-redis</artifactId>
+        </dependency>
 
     </dependencies>
 

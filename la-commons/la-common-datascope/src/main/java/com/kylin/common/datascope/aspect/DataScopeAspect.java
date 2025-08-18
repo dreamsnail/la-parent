@@ -4,8 +4,6 @@ import com.kylin.common.datascope.annotation.DataScope;
 import com.kylin.common.datascope.context.DataScopeHolder;
 import com.kylin.common.datascope.service.DataScopeService;
 import com.kylin.common.datascope.service.Role;
-import com.kylin.common.security.domain.LoginUser;
-import com.kylin.common.security.util.SecurityUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.Signature;
