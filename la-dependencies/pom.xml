@@ -421,12 +421,6 @@
                 <version>${la.version}</version>
             </dependency>
 
-            <!-- 安全模块 -->
-            <dependency>
-                <groupId>com.kylin</groupId>
-                <artifactId>la-common-security</artifactId>
-                <version>${la.version}</version>
-            </dependency>
 
             <!-- 权限范围 -->
             <dependency>
