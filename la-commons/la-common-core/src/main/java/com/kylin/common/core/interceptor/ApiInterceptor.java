@@ -4,8 +4,6 @@ import com.alibaba.fastjson2.JSON;
 import com.kylin.common.core.annotation.JSONSerialized;
 import com.kylin.common.core.annotation.JSONSerializedGroup;
 import com.kylin.common.core.beans.ResultBean;
-import com.kylin.common.core.filter.ApiLogExtend;
-import com.kylin.common.core.filter.ApiLogThreadLocal;
 import org.apache.commons.lang3.ObjectUtils;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -74,13 +72,7 @@ public class ApiInterceptor {
             if(jsonSerialized != null){
                 resultBean.setJsonSerialized(new JSONSerialized[]{jsonSerialized});
             }
-
         }catch (Throwable e){
-//            e.printStackTrace();
-            // 抛出异常，让其在exceptionadvice处理
-            ApiLogExtend apiLogExtend = ApiLogThreadLocal.getContext();
-            apiLogExtend.setException(e.getMessage());
-            ApiLogThreadLocal.setContext(apiLogExtend);
             throw e;
         }finally {
             // 日志统计放在apifilter中处理，否则springsecurit里面的日志拦截不到

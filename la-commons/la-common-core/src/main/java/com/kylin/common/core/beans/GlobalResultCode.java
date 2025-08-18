@@ -39,11 +39,11 @@ public enum GlobalResultCode implements ResultCode {
     /**
      * 错误码
     */
-    private int code;
+    private final int code;
     /**
      * 错误信息
     */
-    private String msg;
+    private final String msg;
 
 
     GlobalResultCode(int code, String msg){

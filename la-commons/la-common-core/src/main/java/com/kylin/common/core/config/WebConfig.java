@@ -3,10 +3,7 @@ package com.kylin.common.core.config;
 import com.alibaba.fastjson2.JSONWriter;
 import com.alibaba.fastjson2.support.config.FastJsonConfig;
 import com.kylin.common.core.config.support.KylinFastJsonHttpMessageConverter;
-import com.kylin.common.core.filter.ApiLogHandler;
-import com.kylin.common.core.filter.DefaultApiLogHandler;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
@@ -93,30 +90,5 @@ public class WebConfig implements WebMvcConfigurer {
 //        return registration;
 //    }
 
-
-    /**
-     * 默认接口日志处理类
-     * @return
-     * @author wuhao
-     * @since 2.2.3 - 2021/12/11
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    public ApiLogHandler apiLogHandler()
-    {
-        return new DefaultApiLogHandler();
-    }
-
-
-//    @Bean
-//    public TenantInterceptor tenantInterceptor() {
-//        return new TenantInterceptor();
-//    }
-//
-//    @Override
-//    public void addInterceptors(InterceptorRegistry registry) {
-//        registry.addInterceptor(tenantInterceptor()).addPathPatterns("/**").order(0);
-//        // 这里的order(0)指示了将这个拦截器放在最前面，以确保它首先执行
-//    }
 
 }

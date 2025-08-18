@@ -5,8 +5,6 @@ import com.alibaba.fastjson2.JSONObject;
 import com.kylin.common.core.annotation.Rsa;
 import com.kylin.common.core.beans.GlobalResultCode;
 import com.kylin.common.core.exception.ServiceException;
-import com.kylin.common.core.filter.ApiLogExtend;
-import com.kylin.common.core.filter.ApiLogThreadLocal;
 import com.kylin.common.core.util.RSACoder;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -139,10 +137,6 @@ public class RsaAspect {
 				throw new ServiceException(GlobalResultCode.RSA_KEY_EXCEPTION);
 			}
 
-			// 放入上下文对象用户接口日志统计
-			ApiLogExtend apiLogExtend = ApiLogThreadLocal.getContext();
-			apiLogExtend.setDecryptParams(info);
-			ApiLogThreadLocal.setContext(apiLogExtend);
 
 			params[0] = JSON.parseObject(info);
 		}

@@ -12,7 +12,6 @@ import com.kylin.common.core.service.DataService;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.binding.MapperMethod;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.Serializable;
@@ -317,8 +316,8 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
     /** 构建通用查询条件 */
     private QueryWrapper<T> getQueryWrapper(T entity) {
         QueryWrapper<T> queryWrapper = new QueryWrapper<>();
-        // 无查询条件时，将对象放入查询对象中，方便快速查询
-        if(entity.getQueryWrapper().isEmptyOfWhere()){
+        // 无查询条件时，将对象放入查询对象中，方便快速查询，扩展里面有：排序等
+        if(entity.getQueryWrapper().isEmptyOfWhere() && entity.getQueryWrapper().getExpression().getOrderBy().isEmpty()){
             queryWrapper.setEntity(entity);
         } else {
             queryWrapper = (QueryWrapper<T>) entity.getQueryWrapper();

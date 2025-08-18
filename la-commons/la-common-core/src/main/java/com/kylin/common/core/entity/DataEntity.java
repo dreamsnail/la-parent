@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.*;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Date;
@@ -15,6 +16,7 @@ import java.util.Date;
  * @author wuhao
  * @version 1.0 - 2019-02-13
  */
+@Setter
 public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
 
     /**状态类型： 正常 */
@@ -99,24 +101,12 @@ public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
         return deleteFlag;
     }
 
-    public void setDeleteFlag(Integer deleteFlag) {
-        this.deleteFlag = deleteFlag;
-    }
-
     public Long getId() {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public Long getCreateBy() {
         return createBy;
-    }
-
-    public void setCreateBy(Long createBy) {
-        this.createBy = createBy;
     }
 
     @JSONField(format = "yyyy-MM-dd HH:mm:ss")
@@ -124,16 +114,8 @@ public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
         return createTime;
     }
 
-    public void setCreateTime(Date createTime) {
-        this.createTime = createTime;
-    }
-
     public Long getUpdateBy() {
         return updateBy;
-    }
-
-    public void setUpdateBy(Long updateBy) {
-        this.updateBy = updateBy;
     }
 
     @JSONField(format = "yyyy-MM-dd HH:mm:ss")
@@ -141,39 +123,20 @@ public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
         return updateTime;
     }
 
-    public void setUpdateTime(Date updateTime) {
-        this.updateTime = updateTime;
-    }
-
     public String getStatus() {
         return this.status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
     }
 
     public QueryWrapper<T> getQueryWrapper() {
         return queryWrapper;
     }
 
-    public void setQueryWrapper(QueryWrapper<T> queryWrapper) {
-        this.queryWrapper = queryWrapper;
-    }
-
     public String getSqlFilter() {
         return sqlFilter;
-    }
-
-    public void setSqlFilter(String sqlFilter) {
-        this.sqlFilter = sqlFilter;
     }
 
     public String getSearchValue() {
         return searchValue;
     }
 
-    public void setSearchValue(String searchValue) {
-        this.searchValue = searchValue;
-    }
 }

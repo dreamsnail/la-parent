@@ -1,6 +1,5 @@
 package com.kylin.common.security.config;
 
-import com.kylin.common.core.filter.ApiLogFilter;
 import com.kylin.common.security.filter.JwtLoginAuthenticationFilter;
 import com.kylin.common.security.filter.JwtTokenAuthenticationFilter;
 import com.kylin.common.security.filter.TenantFilter;
