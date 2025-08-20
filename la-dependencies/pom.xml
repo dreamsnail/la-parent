@@ -544,7 +544,7 @@
         <snapshotRepository>
             <id>rdc-snapshots</id>
             <name>User Project SNAPSHOTS</name>
-            <url>https://packages.aliyun.com/maven/repository/2164439-release-z6dGd8</url>
+            <url>https://packages.aliyun.com/61b2bd5167fd3c6dbc291690/maven/2164439-snapshot-8cq4u4</url>
         </snapshotRepository>
         <repository>
             <id>rdc-releases</id>

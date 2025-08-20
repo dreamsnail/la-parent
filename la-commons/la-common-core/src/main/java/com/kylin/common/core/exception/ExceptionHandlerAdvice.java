@@ -54,30 +54,32 @@ public class ExceptionHandlerAdvice {
 		log.warn(nle.getMessage(),nle);
 		// 判断场景值，定制化异常信息
 		String message = "";
-		if(nle.getType().equals(NotLoginException.NOT_TOKEN)) {
-			message = "当前用户未登录";
-		}
-		else if(nle.getType().equals(NotLoginException.INVALID_TOKEN)) {
-			message = "登录信息无效";
-		}
-		else if(nle.getType().equals(NotLoginException.TOKEN_TIMEOUT)) {
-			message = "登录信息已过期";
-		}
-		else if(nle.getType().equals(NotLoginException.BE_REPLACED)) {
-			message = "用户已被顶下线";
-		}
-		else if(nle.getType().equals(NotLoginException.KICK_OUT)) {
-			message = "用户已被踢下线";
-		}
-		else if(nle.getType().equals(NotLoginException.TOKEN_FREEZE)) {
-			message = "用户已被冻结";
-		}
-		else if(nle.getType().equals(NotLoginException.NO_PREFIX)) {
-			message = "当前用户未登录";
-		}
-		else {
-			message = "当前用户未登录";
-		}
+        switch (nle.getType()) {
+            case NotLoginException.NOT_TOKEN:
+                message = "当前用户未登录";
+                break;
+            case NotLoginException.INVALID_TOKEN:
+                message = "登录信息无效";
+                break;
+            case NotLoginException.TOKEN_TIMEOUT:
+                message = "登录信息已过期";
+                break;
+            case NotLoginException.BE_REPLACED:
+                message = "用户已被顶下线";
+                break;
+            case NotLoginException.KICK_OUT:
+                message = "用户已被踢下线";
+                break;
+            case NotLoginException.TOKEN_FREEZE:
+                message = "用户已被冻结";
+                break;
+            case NotLoginException.NO_PREFIX:
+                message = "当前用户未登录";
+                break;
+            default:
+                message = "当前用户未登录";
+                break;
+        }
 		return new ResultBean<>(GlobalResultCode.UNAUTHORIZED.getCode(),message);
 	}
 
@@ -99,8 +101,7 @@ public class ExceptionHandlerAdvice {
 	 */
 	@ExceptionHandler(ValidationException.class)
 	public ResultBean<Serializable> handleViolationException(ValidationException e){
-		log.info("is me ====================>ValidationException");
-		log.error(e.getMessage());
+		log.warn(e.getMessage(),e);
 		/**String message = ((ConstraintViolationException) e).getConstraintViolations().iterator().next().getMessage();*/
 		String message = e.getLocalizedMessage();
 		return new ResultBean<>(GlobalResultCode.BAD_REQUEST.getCode(), message);
@@ -112,7 +113,7 @@ public class ExceptionHandlerAdvice {
 	 */
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResultBean<Serializable> handleMethodArgumentNotValidException(MethodArgumentNotValidException e){
-		log.error(e.getMessage());
+		log.warn(e.getMessage(),e);
 		List<FieldError> list = e.getBindingResult().getFieldErrors();
 		List<String> message = new ArrayList<>();
 		for(FieldError error: list) {
@@ -127,7 +128,7 @@ public class ExceptionHandlerAdvice {
 	 */
 	@ExceptionHandler(BindException.class)
 	public ResultBean<Serializable> handleBindException(BindException e) {
-		log.error(e.getMessage());
+		log.warn(e.getMessage(),e);
 		List<FieldError> list = e.getBindingResult().getFieldErrors();
 		List<String> message = new ArrayList<>();
 		for(FieldError error: list) {
@@ -142,7 +143,7 @@ public class ExceptionHandlerAdvice {
 	 */
 	@ExceptionHandler(CheckException.class)
 	public ResultBean<Serializable> handleCheckException(CheckException e){
-		log.error(e.getMessage(), e);
+		log.warn(e.getMessage(), e);
 		return new ResultBean<>(e.getCode(),e.getMessage());
 	}
 
@@ -153,7 +154,7 @@ public class ExceptionHandlerAdvice {
 	 */
 	@ExceptionHandler({HttpMessageNotReadableException.class})
 	public ResultBean<Serializable> messageExceptionHandler(HttpMessageNotReadableException e) {
-		log.error(e.getMessage());
+		log.warn(e.getMessage());
 		return new ResultBean<>(GlobalResultCode.BAD_REQUEST.getCode(),"参数转换异常，请检查参数！");
 	}
 
@@ -162,7 +163,7 @@ public class ExceptionHandlerAdvice {
 	 */
 	@ExceptionHandler(ServiceException.class)
 	public ResultBean<Serializable> handleServiceException(ServiceException e){
-		log.error(e.getMessage(), e);
+		log.warn(e.getMessage(), e);
 		return new ResultBean<>(e.getCode(),e.getMessage());
 	}
 
@@ -172,7 +173,7 @@ public class ExceptionHandlerAdvice {
 	 */
 	@ExceptionHandler(BaseException.class)
 	public ResultBean<Serializable> handleServiceException(BaseException e){
-		log.error(e.getMessage(), e);
+		log.warn(e.getMessage(), e);
 		return new ResultBean<>(e.getCode(),e.getMessage());
 	}
 
@@ -182,9 +183,7 @@ public class ExceptionHandlerAdvice {
 	@ExceptionHandler(Exception.class)
 	@ResponseBody
 	public ResultBean<Serializable> handleException(HttpServletRequest request,Exception e){
-		log.info("is me ====================>");
-		log.error("{}", request.getRequestURI(),e);
-//		log.error(e.getMessage(), e);
+		log.warn("{}", request.getRequestURI(),e);
 		return new ResultBean<>(GlobalResultCode.UNKNOWN_EXCEPTION);
 	}
 
