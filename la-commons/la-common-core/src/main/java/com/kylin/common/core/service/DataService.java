@@ -1,5 +1,6 @@
 package com.kylin.common.core.service;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.kylin.common.core.entity.DataEntity;
 import com.kylin.common.core.entity.Page;
 
@@ -33,12 +34,29 @@ public interface DataService<T extends DataEntity<?>> extends BaseService<T> {
     T get(T entity);
 
     /**
+     * 根据 Wrapper，查询一条记录 <br/>
+     * <p>结果集，如果是多个会抛出异常，随机取一条加上限制条件 wrapper.last("LIMIT 1")</p>
+     *
+     * @param queryWrapper 实体对象封装操作类 {@link com.baomidou.mybatisplus.core.conditions.query.QueryWrapper}
+     */
+    default T getOne(Wrapper<T> queryWrapper) {
+        return getOne(queryWrapper, true);
+    }
+
+    /**
      * 根据条件获取list结果
      * @param entity 实体对象
      * @return
      * @version 1.0  by wuhao at 2019-03-12
      */
     List<T> list(T entity);
+
+    /**
+     * 根据条件获取list结果
+     * @param queryWrapper 查询条件
+     * @since 3.0.0
+     */
+    List<T> list(Wrapper<T> queryWrapper);
 
     /**
      * 分页查询
@@ -48,6 +66,15 @@ public interface DataService<T extends DataEntity<?>> extends BaseService<T> {
      * @version 1.0  by wuhao at 2019-03-12
      */
     Page<T> listPage(Page<T> page, T entity);
+
+    /**
+     * 翻页查询
+     *
+     * @param page         翻页对象
+     * @param queryWrapper 实体对象封装操作类
+     * @since 3.0.0
+     */
+    Page<T> listPage(Page<T> page, Wrapper<T> queryWrapper);
 
     /**
      * 新增数据
@@ -64,6 +91,14 @@ public interface DataService<T extends DataEntity<?>> extends BaseService<T> {
      * @version 1.0  by wuhao at 2019-03-12
      */
     int update(T entity);
+
+
+    /**
+     * 更新数据
+     * @param updateWrapper 更新条件
+     * @since 3.0.0
+     */
+    int update(Wrapper<T> updateWrapper);
 
     /**
      * 保存数据

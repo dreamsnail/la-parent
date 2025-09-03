@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.*;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;
 
@@ -70,6 +71,7 @@ public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
     /**
      * 搜索条件
      */
+    @Getter
     @TableField(exist =  false)
     @JSONField(serialize=false)
     @ApiModelProperty(hidden = true)
@@ -125,10 +127,6 @@ public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
 
     public String getStatus() {
         return this.status;
-    }
-
-    public QueryWrapper<T> getQueryWrapper() {
-        return queryWrapper;
     }
 
     public String getSqlFilter() {

@@ -13,7 +13,6 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import javax.servlet.http.HttpServletRequest;
@@ -181,9 +180,8 @@ public class ExceptionHandlerAdvice {
 	 * 其他系统级异常
 	 */
 	@ExceptionHandler(Exception.class)
-	@ResponseBody
 	public ResultBean<Serializable> handleException(HttpServletRequest request,Exception e){
-		log.warn("{}", request.getRequestURI(),e);
+		log.warn(e.getMessage(),e);
 		return new ResultBean<>(GlobalResultCode.UNKNOWN_EXCEPTION);
 	}
 

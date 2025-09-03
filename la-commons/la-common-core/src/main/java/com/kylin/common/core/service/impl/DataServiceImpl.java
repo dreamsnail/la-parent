@@ -1,5 +1,6 @@
 package com.kylin.common.core.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.enums.SqlMethod;
@@ -85,6 +86,16 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
         return list;
     }
 
+    @Override
+    public List<T> list(Wrapper<T> queryWrapper) {
+
+        List<T> list = this.mapper.selectList(queryWrapper);
+        // 设置缓存数据
+        this.setCache(list);
+
+        return list;
+    }
+
     /**
      * 分页查询
      * queryWapper不为空，优先选择queryWapper作为查询条件
@@ -101,6 +112,18 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
         queryWrapper.apply(StringUtils.isNotBlank(entity.getSqlFilter()),entity.getSqlFilter());
 
         return this.mapper.selectPage(page,queryWrapper);
+    }
+
+
+    /**
+     * 翻页查询
+     *
+     * @param page         翻页对象
+     * @param queryWrapper 实体对象封装操作类
+     * @since 3.0.0
+     */
+    public Page<T> listPage(Page<T> page, Wrapper<T> queryWrapper) {
+        return getBaseMapper().selectPage(page, queryWrapper);
     }
 
     /**
@@ -131,6 +154,11 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
         // 清除缓存信息
         this.clearCache();
         return count;
+    }
+
+    @Override
+    public int update(Wrapper<T> updateWrapper) {
+        return this.mapper.update(null, updateWrapper);
     }
 
     /**
