@@ -14,6 +14,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Map;
 
 /**
  * 本地存储实现
@@ -65,5 +66,17 @@ public class LocalHandle implements BaseHandle {
             return null;
         }
         return ossProperties.getLocal().getDomain() + "/" + filePath;
+    }
+
+    @Override
+    public boolean supportDirectUpload() {
+        // 本地存储不支持前端直传
+        return false;
+    }
+
+    @Override
+    public Map<String, String> generateDirectUploadPolicy(FileType fileType, long maxFileSize, long expireTime) {
+        // 本地存储不支持前端直传
+        return null;
     }
 }

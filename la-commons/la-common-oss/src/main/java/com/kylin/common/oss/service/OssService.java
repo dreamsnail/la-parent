@@ -5,6 +5,7 @@ import com.kylin.common.oss.strategy.PathStrategy;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
+import java.util.Map;
 
 /**
  * 存储服务
@@ -50,4 +51,29 @@ public interface OssService {
    * @return 文件访问URL
    */
   String getFileUrl(String filePath);
+
+  /**
+   * 是否支持前端直传
+   * 
+   * @return true-支持，false-不支持
+   */
+  boolean supportDirectUpload();
+
+  /**
+   * 获取前端直传的签名和Policy
+   * 
+   * @param fileType    文件类型
+   * @param maxFileSize 最大文件大小（字节），可选，默认10MB
+   * @param expireTime  过期时间（毫秒），可选，默认30分钟
+   * @return 包含签名、Policy等信息的Map
+   */
+  Map<String, String> getDirectUploadPolicy(FileType fileType, Long maxFileSize, Long expireTime);
+
+  /**
+   * 获取前端直传的签名和Policy（使用默认参数）
+   * 
+   * @param fileType 文件类型
+   * @return 包含签名、Policy等信息的Map
+   */
+  Map<String, String> getDirectUploadPolicy(FileType fileType);
 }

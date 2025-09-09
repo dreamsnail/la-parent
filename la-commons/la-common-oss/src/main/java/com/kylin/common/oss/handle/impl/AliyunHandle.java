@@ -1,0 +1,171 @@
+package com.kylin.common.oss.handle.impl;
+
+import com.aliyun.oss.OSS;
+import com.aliyun.oss.OSSClientBuilder;
+import com.aliyun.oss.common.utils.BinaryUtil;
+import com.aliyun.oss.model.MatchMode;
+import com.aliyun.oss.model.PolicyConditions;
+import com.kylin.common.oss.configure.OssProperties;
+import com.kylin.common.oss.enums.FileType;
+import com.kylin.common.oss.handle.BaseHandle;
+import com.kylin.common.oss.strategy.PathStrategy;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * 阿里云OSS存储实现
+ * 
+ * @author wuhao
+ * @version 1.0 - 2025/1/3
+ */
+@Slf4j
+@Component("aliyunHandle")
+@RequiredArgsConstructor
+public class AliyunHandle implements BaseHandle {
+
+  private final OssProperties ossProperties;
+
+  @Override
+  public String upload(InputStream inputStream, String fileName, FileType fileType, PathStrategy pathStrategy) {
+    OSS ossClient = null;
+    try {
+      // 创建OSS客户端
+      ossClient = createOSSClient();
+
+      // 使用路径策略生成存储路径
+      String filePath = pathStrategy.generatePath(fileName, fileType);
+
+      // 上传文件到OSS
+      ossClient.putObject(ossProperties.getAliyun().getBucketName(), filePath, inputStream);
+
+      log.info("文件上传成功: {}", filePath);
+      return filePath;
+    } catch (Exception e) {
+      log.error("阿里云OSS文件上传失败", e);
+      throw new RuntimeException("阿里云OSS文件上传失败", e);
+    } finally {
+      if (ossClient != null) {
+        ossClient.shutdown();
+      }
+    }
+  }
+
+  @Override
+  public boolean delete(String filePath) {
+    OSS ossClient = null;
+    try {
+      ossClient = createOSSClient();
+      ossClient.deleteObject(ossProperties.getAliyun().getBucketName(), filePath);
+      log.info("文件删除成功: {}", filePath);
+      return true;
+    } catch (Exception e) {
+      log.error("阿里云OSS文件删除失败", e);
+      return false;
+    } finally {
+      if (ossClient != null) {
+        ossClient.shutdown();
+      }
+    }
+  }
+
+  @Override
+  public String getFileUrl(String filePath) {
+    if (!StringUtils.hasText(filePath)) {
+      return null;
+    }
+
+    String domain = ossProperties.getAliyun().getDomain();
+    if (StringUtils.hasText(domain)) {
+      return domain + "/" + filePath;
+    }
+
+    // 如果没有配置自定义域名，使用默认的OSS域名
+    return "https://" + ossProperties.getAliyun().getBucketName() + "." +
+        ossProperties.getAliyun().getEndpoint() + "/" + filePath;
+  }
+
+  @Override
+  public boolean supportDirectUpload() {
+    // 阿里云OSS支持前端直传
+    return true;
+  }
+
+  @Override
+  public Map<String, String> generateDirectUploadPolicy(FileType fileType, long maxFileSize, long expireTime) {
+    String dir = fileType.getPath() + "/";
+    return generateDirectUploadPolicyInternal(dir, maxFileSize, expireTime);
+  }
+
+  /**
+   * 内部方法：生成前端直传的签名和Policy
+   * 
+   * @param dir         上传目录前缀
+   * @param maxFileSize 最大文件大小（字节）
+   * @param expireTime  过期时间（毫秒）
+   * @return 包含签名、Policy等信息的Map
+   */
+  private Map<String, String> generateDirectUploadPolicyInternal(String dir, long maxFileSize, long expireTime) {
+    try {
+      OSS ossClient = createOSSClient();
+
+      // 设置上传回调URL（可选）
+      long expireEndTime = System.currentTimeMillis() + expireTime;
+      Date expiration = new Date(expireEndTime);
+
+      // PostObject请求最大可支持的文件大小为5 GB，即CONTENT_LENGTH_RANGE为5*1024*1024*1024。
+      PolicyConditions policyConds = new PolicyConditions();
+      policyConds.addConditionItem(PolicyConditions.COND_CONTENT_LENGTH_RANGE, 0, maxFileSize);
+      policyConds.addConditionItem(MatchMode.StartWith, PolicyConditions.COND_KEY, dir);
+
+      String postPolicy = ossClient.generatePostPolicy(expiration, policyConds);
+      byte[] binaryData = postPolicy.getBytes(StandardCharsets.UTF_8);
+      String encodedPolicy = BinaryUtil.toBase64String(binaryData);
+      String postSignature = ossClient.calculatePostSignature(postPolicy);
+
+      Map<String, String> respMap = new HashMap<>(16);
+      respMap.put("accessid", ossProperties.getAliyun().getAccessKeyId());
+      respMap.put("policy", encodedPolicy);
+      respMap.put("signature", postSignature);
+      respMap.put("dir", dir);
+      respMap.put("host", getUploadHost());
+      respMap.put("expire", String.valueOf(expireEndTime / 1000));
+
+      ossClient.shutdown();
+
+      return respMap;
+    } catch (Exception e) {
+      log.error("生成阿里云OSS直传签名失败", e);
+      throw new RuntimeException("生成阿里云OSS直传签名失败", e);
+    }
+  }
+
+  /**
+   * 获取上传地址
+   * 
+   * @return 上传地址
+   */
+  private String getUploadHost() {
+    return "https://" + ossProperties.getAliyun().getBucketName() + "." +
+        ossProperties.getAliyun().getEndpoint();
+  }
+
+  /**
+   * 创建OSS客户端
+   * 
+   * @return OSS客户端
+   */
+  private OSS createOSSClient() {
+    return new OSSClientBuilder().build(
+        ossProperties.getAliyun().getEndpoint(),
+        ossProperties.getAliyun().getAccessKeyId(),
+        ossProperties.getAliyun().getAccessKeySecret());
+  }
+}

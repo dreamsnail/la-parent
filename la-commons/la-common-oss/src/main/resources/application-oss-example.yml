@@ -1,0 +1,20 @@
+# OSS配置示例文件
+# 复制到你的 application.yml 或 application-{profile}.yml 中
+
+la:
+  oss:
+    # 存储类型: LOCAL(本地存储) / ALIYUN(阿里云OSS)
+    type: ALIYUN
+
+    # 本地存储配置（type: LOCAL 时使用）
+    local:
+      path: /upload # 存储路径
+      domain: http://localhost:8080 # 访问域名
+
+    # 阿里云OSS配置（type: ALIYUN 时使用）
+    aliyun:
+      access-key-id: your-access-key-id # 阿里云 AccessKey ID
+      access-key-secret: your-access-key-secret # 阿里云 AccessKey Secret
+      endpoint: oss-cn-beijing.aliyuncs.com # OSS 地域节点
+      bucket-name: your-bucket-name # OSS 存储桶名称
+      domain: https://your-custom-domain.com # 可选，自定义域名（如果配置了CDN）

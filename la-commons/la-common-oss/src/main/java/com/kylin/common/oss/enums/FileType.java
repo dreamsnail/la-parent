@@ -1,11 +1,14 @@
 package com.kylin.common.oss.enums;
 
+import lombok.Getter;
+
 /**
  * 文件类型枚举
  * 
  * @author wuhao
  * @version 1.0 - 2025/6/8
  */
+@Getter
 public enum FileType {
 
   /**
@@ -24,6 +27,19 @@ public enum FileType {
   AVATAR("avatar"),
 
   /**
+   * 身份证
+   */
+  IDCARD("idcard"),
+
+  /**
+   * 企业资质
+   */
+  ENTERPRISE("enterprise"),
+
+  /** 登记 */
+  CHECK("check"),
+
+  /**
    * 其他类型
    */
   OTHER("other");
@@ -34,11 +50,7 @@ public enum FileType {
     this.path = path;
   }
 
-  public String getPath() {
-    return path;
-  }
-
-  public static FileType getByPath(String type) {
+    public static FileType getByPath(String type) {
     if (FileType.AD.getPath().equals(type)) {
       return FileType.AD;
     }
@@ -47,6 +59,15 @@ public enum FileType {
     }
     if (FileType.AVATAR.getPath().equals(type)) {
       return FileType.AVATAR;
+    }
+    if (FileType.IDCARD.getPath().equals(type)) {
+      return FileType.IDCARD;
+    }
+    if (FileType.ENTERPRISE.getPath().equals(type)) {
+      return FileType.ENTERPRISE;
+    }
+    if (FileType.CHECK.getPath().equals(type)) {
+      return FileType.CHECK;
     }
     return FileType.OTHER;
   }
