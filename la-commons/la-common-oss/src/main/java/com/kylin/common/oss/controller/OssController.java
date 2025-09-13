@@ -1,10 +1,16 @@
 package com.kylin.common.oss.controller;
 
+import com.kylin.common.oss.enums.FileType;
 import com.kylin.common.oss.service.OssService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * OSS相关接口
@@ -14,11 +20,13 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @Slf4j
 @RestController
-@RequestMapping("/api/oss")
+@RequestMapping("/oss")
 @RequiredArgsConstructor
 public class OssController {
 
   private final OssService ossService;
+
+  // 已经迁移到cms模块
 
   /**
    * 获取前端直传凭证
@@ -28,7 +36,7 @@ public class OssController {
    * @param expireTime  过期时间（毫秒），可选，默认30分钟
    * @return 上传凭证信息
    */
-//  @GetMapping("/direct/upload/policy")
+//  @GetMapping("/direct/upload/credentials")
 //  public Map<String, Object> getDirectUploadPolicy(
 //      @RequestParam String fileType,
 //      @RequestParam(required = false) Long maxFileSize,

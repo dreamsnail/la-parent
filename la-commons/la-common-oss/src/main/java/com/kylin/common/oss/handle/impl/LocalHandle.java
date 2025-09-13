@@ -75,7 +75,7 @@ public class LocalHandle implements BaseHandle {
     }
 
     @Override
-    public Map<String, String> generateDirectUploadPolicy(FileType fileType, long maxFileSize, long expireTime) {
+    public Map<String, Object> generateDirectUploadPolicy(FileType fileType, long maxFileSize, long expireTime) {
         // 本地存储不支持前端直传
         return null;
     }

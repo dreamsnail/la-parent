@@ -12,7 +12,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -33,7 +32,7 @@ public class OssServiceImpl implements OssService {
   private static final long DEFAULT_MAX_FILE_SIZE = 10 * 1024 * 1024;
 
   /** 默认过期时间：30分钟 */
-  private static final long DEFAULT_EXPIRE_TIME = 30 * 60 * 1000;
+  private static final long DEFAULT_EXPIRE_TIME = 30 * 60;
 
   @Override
   public String upload(MultipartFile file, FileType fileType, PathStrategy pathStrategy) {
@@ -70,9 +69,7 @@ public class OssServiceImpl implements OssService {
   }
 
   @Override
-  public Map<String, String> getDirectUploadPolicy(FileType fileType, Long maxFileSize, Long expireTime) {
-    Map<String, Object> result = new HashMap<>();
-
+  public Map<String, Object> getDirectUploadPolicy(FileType fileType, Long maxFileSize, Long expireTime) {
     // 参数默认值处理
     long actualMaxFileSize = maxFileSize != null ? maxFileSize : DEFAULT_MAX_FILE_SIZE;
     long actualExpireTime = expireTime != null ? expireTime : DEFAULT_EXPIRE_TIME;
@@ -82,7 +79,7 @@ public class OssServiceImpl implements OssService {
 
       if (handle.supportDirectUpload()) {
         // 获取直传Policy
-        Map<String, String> policyData = handle.generateDirectUploadPolicy(
+        Map<String, Object> policyData = handle.generateDirectUploadPolicy(
             fileType, actualMaxFileSize, actualExpireTime);
         log.info("生成{}直传凭证成功，文件类型: {}", ossProperties.getType(), fileType);
         return policyData;
@@ -95,7 +92,7 @@ public class OssServiceImpl implements OssService {
   }
 
   @Override
-  public Map<String, String> getDirectUploadPolicy(FileType fileType) {
+  public Map<String, Object> getDirectUploadPolicy(FileType fileType) {
     return getDirectUploadPolicy(fileType, null, null);
   }
 

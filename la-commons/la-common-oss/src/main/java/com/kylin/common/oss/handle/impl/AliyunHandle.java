@@ -99,7 +99,7 @@ public class AliyunHandle implements BaseHandle {
   }
 
   @Override
-  public Map<String, String> generateDirectUploadPolicy(FileType fileType, long maxFileSize, long expireTime) {
+  public Map<String, Object> generateDirectUploadPolicy(FileType fileType, long maxFileSize, long expireTime) {
     String dir = fileType.getPath() + "/";
     return generateDirectUploadPolicyInternal(dir, maxFileSize, expireTime);
   }
@@ -112,7 +112,7 @@ public class AliyunHandle implements BaseHandle {
    * @param expireTime  过期时间（毫秒）
    * @return 包含签名、Policy等信息的Map
    */
-  private Map<String, String> generateDirectUploadPolicyInternal(String dir, long maxFileSize, long expireTime) {
+  private Map<String, Object> generateDirectUploadPolicyInternal(String dir, long maxFileSize, long expireTime) {
     try {
       OSS ossClient = createOSSClient();
 
@@ -130,7 +130,7 @@ public class AliyunHandle implements BaseHandle {
       String encodedPolicy = BinaryUtil.toBase64String(binaryData);
       String postSignature = ossClient.calculatePostSignature(postPolicy);
 
-      Map<String, String> respMap = new HashMap<>(16);
+      Map<String, Object> respMap = new HashMap<>(16);
       respMap.put("accessid", ossProperties.getAliyun().getAccessKeyId());
       respMap.put("policy", encodedPolicy);
       respMap.put("signature", postSignature);

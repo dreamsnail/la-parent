@@ -64,10 +64,10 @@ public interface OssService {
    * 
    * @param fileType    文件类型
    * @param maxFileSize 最大文件大小（字节），可选，默认10MB
-   * @param expireTime  过期时间（毫秒），可选，默认30分钟
+   * @param expireTime  过期时间（秒），可选，默认30分钟
    * @return 包含签名、Policy等信息的Map
    */
-  Map<String, String> getDirectUploadPolicy(FileType fileType, Long maxFileSize, Long expireTime);
+  Map<String, Object> getDirectUploadPolicy(FileType fileType, Long maxFileSize, Long expireTime);
 
   /**
    * 获取前端直传的签名和Policy（使用默认参数）
@@ -75,5 +75,5 @@ public interface OssService {
    * @param fileType 文件类型
    * @return 包含签名、Policy等信息的Map
    */
-  Map<String, String> getDirectUploadPolicy(FileType fileType);
+  Map<String, Object> getDirectUploadPolicy(FileType fileType);
 }

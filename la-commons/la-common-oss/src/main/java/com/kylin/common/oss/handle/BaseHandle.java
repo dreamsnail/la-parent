@@ -53,8 +53,8 @@ public interface BaseHandle {
      * 
      * @param fileType    文件类型
      * @param maxFileSize 最大文件大小（字节）
-     * @param expireTime  过期时间（毫秒）
+     * @param expireTime  过期时间（秒）
      * @return 包含签名、Policy等信息的Map，如果不支持直传则返回null
      */
-    Map<String, String> generateDirectUploadPolicy(FileType fileType, long maxFileSize, long expireTime);
+    Map<String, Object> generateDirectUploadPolicy(FileType fileType, long maxFileSize, long expireTime);
 }

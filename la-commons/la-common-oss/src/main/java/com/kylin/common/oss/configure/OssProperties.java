@@ -81,6 +81,12 @@ public class OssProperties {
         private String bucketName;
         /** 访问域名 */
         private String domain;
+        /** 应用APPID */
+        private String appId;
+        /**
+         * 临时密钥有效期，单位秒，默认1800秒(30分钟)
+         */
+        private int durationSeconds = 1800;
     }
 
     @Data
