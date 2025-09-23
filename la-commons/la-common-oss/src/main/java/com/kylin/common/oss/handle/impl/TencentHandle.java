@@ -140,6 +140,7 @@ public class TencentHandle implements BaseHandle {
       // COS服务信息
       data.put("region", ossProperties.getTencent().getRegion());
       data.put("bucket", ossProperties.getTencent().getBucketName());
+      data.put("domain", ossProperties.getTencent().getDomain());
 
       // 添加完整的COS endpoint信息
       String endpoint = "https://" + ossProperties.getTencent().getBucketName() + ".cos." +
