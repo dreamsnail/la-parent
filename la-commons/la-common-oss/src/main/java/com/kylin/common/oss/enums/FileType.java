@@ -39,6 +39,10 @@ public enum FileType {
   /** 登记 */
   CHECK("check"),
 
+
+  /** 二维码 */
+  QRCODE("qrcode"),
+
   /**
    * 其他类型
    */

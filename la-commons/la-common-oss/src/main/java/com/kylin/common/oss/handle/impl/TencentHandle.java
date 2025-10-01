@@ -4,6 +4,15 @@ import com.kylin.common.oss.configure.OssProperties;
 import com.kylin.common.oss.enums.FileType;
 import com.kylin.common.oss.handle.BaseHandle;
 import com.kylin.common.oss.strategy.PathStrategy;
+import com.qcloud.cos.COSClient;
+import com.qcloud.cos.ClientConfig;
+import com.qcloud.cos.auth.BasicCOSCredentials;
+import com.qcloud.cos.auth.COSCredentials;
+import com.qcloud.cos.exception.CosClientException;
+import com.qcloud.cos.exception.CosServiceException;
+import com.qcloud.cos.model.ObjectMetadata;
+import com.qcloud.cos.model.PutObjectRequest;
+import com.qcloud.cos.region.Region;
 import com.tencentcloudapi.common.Credential;
 import com.tencentcloudapi.common.exception.TencentCloudSDKException;
 import com.tencentcloudapi.common.profile.ClientProfile;
@@ -20,7 +29,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 腾讯云COS存储实现（示例，需要添加腾讯云COS SDK依赖）
+ * 腾讯云COS存储实现
  * 
  * @author wuhao
  * @version 1.0 - 2025/1/3
@@ -34,17 +43,69 @@ public class TencentHandle implements BaseHandle {
 
   @Override
   public String upload(InputStream inputStream, String fileName, FileType fileType, PathStrategy pathStrategy) {
-    // TODO: 实现腾讯云COS文件上传
-    // 1. 创建COS客户端
-    // 2. 使用路径策略生成存储路径
-    // 3. 上传文件到COS
-    throw new UnsupportedOperationException("腾讯云COS上传功能待实现");
+    COSClient cosClient = null;
+    try {
+      // 1. 创建COS客户端
+      cosClient = createCOSClient();
+
+      // 2. 使用路径策略生成存储路径
+      String filePath = pathStrategy.generatePath(fileName, fileType);
+
+      // 3. 创建对象元数据
+      ObjectMetadata objectMetadata = new ObjectMetadata();
+      // 由于InputStream可能不支持重复读取，这里不设置Content-Length
+      // COS SDK会自动处理
+
+      // 4. 创建上传请求
+      PutObjectRequest putObjectRequest = new PutObjectRequest(
+          ossProperties.getTencent().getBucketName(),
+          filePath,
+          inputStream,
+          objectMetadata);
+
+      // 5. 上传文件到COS
+      cosClient.putObject(putObjectRequest);
+
+      log.info("腾讯云COS文件上传成功: {}", filePath);
+      return filePath;
+    } catch (CosServiceException e) {
+      log.error("腾讯云COS服务异常，文件上传失败", e);
+      throw new RuntimeException("腾讯云COS服务异常，文件上传失败: " + e.getErrorMessage(), e);
+    } catch (CosClientException e) {
+      log.error("腾讯云COS客户端异常，文件上传失败", e);
+      throw new RuntimeException("腾讯云COS客户端异常，文件上传失败: " + e.getMessage(), e);
+    } catch (Exception e) {
+      log.error("腾讯云COS文件上传失败", e);
+      throw new RuntimeException("腾讯云COS文件上传失败", e);
+    } finally {
+      if (cosClient != null) {
+        cosClient.shutdown();
+      }
+    }
   }
 
   @Override
   public boolean delete(String filePath) {
-    // TODO: 实现腾讯云COS文件删除
-    throw new UnsupportedOperationException("腾讯云COS删除功能待实现");
+    COSClient cosClient = null;
+    try {
+      cosClient = createCOSClient();
+      cosClient.deleteObject(ossProperties.getTencent().getBucketName(), filePath);
+      log.info("腾讯云COS文件删除成功: {}", filePath);
+      return true;
+    } catch (CosServiceException e) {
+      log.error("腾讯云COS服务异常，文件删除失败", e);
+      return false;
+    } catch (CosClientException e) {
+      log.error("腾讯云COS客户端异常，文件删除失败", e);
+      return false;
+    } catch (Exception e) {
+      log.error("腾讯云COS文件删除失败", e);
+      return false;
+    } finally {
+      if (cosClient != null) {
+        cosClient.shutdown();
+      }
+    }
   }
 
   @Override
@@ -153,6 +214,25 @@ public class TencentHandle implements BaseHandle {
       log.error("获取临时密钥失败", e);
       throw new RuntimeException("获取临时密钥失败: " + e.getMessage());
     }
+  }
+
+  /**
+   * 创建COS客户端
+   * 
+   * @return COS客户端
+   */
+  private COSClient createCOSClient() {
+    // 1. 初始化用户身份信息(secretId, secretKey)
+    COSCredentials cred = new BasicCOSCredentials(
+        ossProperties.getTencent().getSecretId(),
+        ossProperties.getTencent().getSecretKey());
+
+    // 2. 设置bucket的地域
+    Region region = new Region(ossProperties.getTencent().getRegion());
+    ClientConfig clientConfig = new ClientConfig(region);
+
+    // 3. 生成cos客户端
+    return new COSClient(cred, clientConfig);
   }
 
 }

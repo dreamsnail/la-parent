@@ -181,6 +181,7 @@ public class ExceptionHandlerAdvice {
 	 */
 	@ExceptionHandler(Exception.class)
 	public ResultBean<Serializable> handleException(HttpServletRequest request,Exception e){
+		log.info("系统异常请求地址：" + request.getRequestURI());
 		log.warn(e.getMessage(),e);
 		return new ResultBean<>(GlobalResultCode.UNKNOWN_EXCEPTION);
 	}
