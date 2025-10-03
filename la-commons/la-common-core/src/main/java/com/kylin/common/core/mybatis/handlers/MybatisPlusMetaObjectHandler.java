@@ -30,11 +30,17 @@ public class MybatisPlusMetaObjectHandler implements MetaObjectHandler {
         this.setFieldValByName("updateTime", new Date(), metaObject);
         this.setFieldValByName("updateBy", getUserId(), metaObject);
     }
-    
-    /** 获取用户ID */
+
+    /**
+     * 获取用户ID
+     */
     private Serializable getUserId() {
-        if(StpUtil.isLogin()) {
-            return StpUtil.getLoginIdAsLong();
+        try {
+            if (StpUtil.isLogin()) {
+                return StpUtil.getLoginIdAsLong();
+            }
+        } catch (Exception e) {
+            return null;
         }
         return null;
     }
