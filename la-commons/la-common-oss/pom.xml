@@ -13,6 +13,21 @@
     <name>${project.artifactId}</name>
     <description>对象存储服务</description>
 
+    <repositories>
+        <!-- 华为云Maven仓库 -->
+        <repository>
+            <id>huaweicloud</id>
+            <name>Huawei Cloud Repository</name>
+            <url>https://repo.huaweicloud.com/repository/maven/</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
+
     <dependencies>
         <!-- Spring Boot Starter -->
         <dependency>
@@ -84,6 +99,25 @@
             <groupId>com.qcloud</groupId>
             <artifactId>cos_api</artifactId>
             <version>5.6.155</version>
+        </dependency>
+
+        <!-- 华为云OBS SDK -->
+        <!-- 
+            注意：华为云OBS SDK需要手动安装到本地Maven仓库
+            下载地址：https://github.com/huaweicloud/huaweicloud-sdk-java-obs/releases
+            或者从华为云官网下载：https://support.huaweicloud.com/sdk-java-devg-obs/obs_21_0101.html
+            
+            下载后执行以下命令安装到本地Maven仓库：
+            mvn install:install-file -Dfile=esdk-obs-java-3.23.12.jar \
+                -DgroupId=com.huaweicloud \
+                -DartifactId=esdk-obs-java \
+                -Dversion=3.23.12 \
+                -Dpackaging=jar
+        -->
+        <dependency>
+            <groupId>com.huaweicloud</groupId>
+            <artifactId>esdk-obs-java</artifactId>
+            <version>3.25.10</version>
         </dependency>
 
     </dependencies>
