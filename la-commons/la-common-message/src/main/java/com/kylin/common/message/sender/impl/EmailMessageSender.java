@@ -22,8 +22,8 @@ public class EmailMessageSender implements MessageSender {
     @Autowired
     private JavaMailSender javaMailSender;
 
-    @Value("${spring.mail.username}")
-    private String from;
+//    @Value("${spring.mail.username}")
+//    private String from;
 
     @Override
     public void sendMessage(Message message) {
@@ -31,7 +31,7 @@ public class EmailMessageSender implements MessageSender {
             MimeMessage mimeMessage = javaMailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true);
 
-            System.out.println("========>" + from);
+//            System.out.println("========>" + from);
             helper.setFrom("419946934@qq.com");
             helper.setTo(message.getTo());
             helper.setSubject(message.getSubject());
