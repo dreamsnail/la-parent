@@ -23,14 +23,14 @@ public class SaTokenConfigurer implements WebMvcConfigurer {
     @Primary
     public SaTokenConfig getSaTokenConfigPrimary() {
         SaTokenConfig config = new SaTokenConfig();
-        config.setTokenName("token");             // token 名称（同时也是 cookie 名称）
-        config.setTimeout(30 * 24 * 60 * 60);       // token 有效期（单位：秒），默认30天，-1代表永不过期
-        config.setActiveTimeout(-1);                // token 最低活跃频率（单位：秒），如果 token 超过此时间没有访问系统就会被冻结，默认-1 代表不限制，永不冻结
-        config.setIsConcurrent(true);               // 是否允许同一账号多地同时登录（为 true 时允许一起登录，为 false 时新登录挤掉旧登录）
-        config.setIsShare(false);                   // 在多人登录同一账号时，是否共用一个 token （为 true 时所有登录共用一个 token，为 false 时每次登录新建一个 token）
-        config.setTokenStyle("random-64");          // token 风格
-        config.setIsLog(false);                     // 是否输出操作日志
-        config.setTokenPrefix("Bearer");            // token提交前缀
+        config.setTokenName("token"); // token 名称（同时也是 cookie 名称）
+        config.setTimeout(30 * 24 * 60 * 60); // token 有效期（单位：秒），默认30天，-1代表永不过期
+        config.setActiveTimeout(-1); // token 最低活跃频率（单位：秒），如果 token 超过此时间没有访问系统就会被冻结，默认-1 代表不限制，永不冻结
+        config.setIsConcurrent(true); // 是否允许同一账号多地同时登录（为 true 时允许一起登录，为 false 时新登录挤掉旧登录）
+        config.setIsShare(false); // 在多人登录同一账号时，是否共用一个 token （为 true 时所有登录共用一个 token，为 false 时每次登录新建一个 token）
+        config.setTokenStyle("random-64"); // token 风格
+        config.setIsLog(false); // 是否输出操作日志
+        config.setTokenPrefix("Bearer"); // token提交前缀
         return config;
     }
 
@@ -40,12 +40,11 @@ public class SaTokenConfigurer implements WebMvcConfigurer {
         // 注册 Sa-Token 拦截器，校验规则为 StpUtil.checkLogin() 登录校验。
         registry.addInterceptor(new SaInterceptor(handle -> StpUtil.checkLogin()))
                 .addPathPatterns("/**")
-                .excludePathPatterns("/","/code","/auth/login","/oss/**").order(1);
+                .excludePathPatterns("/", "/code", "/auth/login", "/oss/**", "/error", "/favicon.ico").order(1);
 
         // 注册 Sa-Token 拦截器，打开注解式鉴权功能
         registry.addInterceptor(new SaInterceptor()).addPathPatterns("/**").order(0);
     }
-
 
     /**
      * CORS 跨域处理策略
@@ -54,8 +53,8 @@ public class SaTokenConfigurer implements WebMvcConfigurer {
     public SaCorsHandleFunction corsHandle() {
         return (req, res, sto) -> {
             res.
-                    // 允许指定域访问跨域资源
-                            setHeader("Access-Control-Allow-Origin", "*")
+            // 允许指定域访问跨域资源
+                    setHeader("Access-Control-Allow-Origin", "*")
                     // 允许所有请求方式
                     .setHeader("Access-Control-Allow-Methods", "POST, PUT, GET, OPTIONS, DELETE")
                     // 有效时间
@@ -70,4 +69,3 @@ public class SaTokenConfigurer implements WebMvcConfigurer {
         };
     }
 }
-
