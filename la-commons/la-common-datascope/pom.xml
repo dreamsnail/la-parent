@@ -17,13 +17,13 @@
 
     <dependencies>
 		
-        <!-- Kylin Common Security -->
+        <!-- Kylin Common core -->
         <dependency>
             <groupId>com.kylin</groupId>
             <artifactId>la-common-core</artifactId>
         </dependency>
 
-        <!-- Kylin Common Security -->
+        <!-- Kylin Common redis -->
         <dependency>
             <groupId>com.kylin</groupId>
             <artifactId>la-common-redis</artifactId>

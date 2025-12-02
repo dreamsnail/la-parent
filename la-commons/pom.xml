@@ -25,7 +25,7 @@
         <module>la-common-message</module>
 
         <!-- 依赖api-->
-<!--        <module>la-common-datascope</module>-->
+        <module>la-common-datascope</module>
         <module>la-common-log</module>
         <module>la-common-poi</module>
         <module>la-common-weixin</module>

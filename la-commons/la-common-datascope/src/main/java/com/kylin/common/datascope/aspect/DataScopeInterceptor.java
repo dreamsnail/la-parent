@@ -49,6 +49,11 @@ public class DataScopeInterceptor implements InnerInterceptor {
         } else {
             InnerInterceptor.super.beforeQuery(executor, ms, parameter, rowBounds, resultHandler, boundSql);
         }
+    }
 
+    @Override
+    public void beforeUpdate(Executor executor, MappedStatement ms, Object parameter) throws SQLException {
+
+        // todo 更新
     }
 }
