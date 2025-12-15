@@ -7,10 +7,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.stereotype.Component;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -203,14 +200,215 @@ public class RedisService {
     }
 
     /**
+     * 向Set中添加成员
+     *
+     * @param key 缓存键值
+     * @param values 要添加的成员
+     * @return 成功添加的成员数量
+     */
+    public <T> long sAdd(final String key, final T... values)
+    {
+        Long count = redisTemplate.opsForSet().add(key, values);
+        return count == null ? 0 : count;
+    }
+
+    /**
      * 获得缓存的set
      *
-     * @param key
-     * @return
+     * @param key 缓存键值
+     * @return Set集合
      */
     public <T> Set<T> getCacheSet(final String key)
     {
         return redisTemplate.opsForSet().members(key);
+    }
+
+    /**
+     * 获取Set的大小
+     *
+     * @param key 缓存键值
+     * @return Set的成员数量
+     */
+    public long sSize(final String key)
+    {
+        Long size = redisTemplate.opsForSet().size(key);
+        return size == null ? 0 : size;
+    }
+
+    /**
+     * 判断Set中是否包含某个成员
+     *
+     * @param key 缓存键值
+     * @param value 要判断的成员
+     * @return true=存在；false=不存在
+     */
+    public <T> boolean sIsMember(final String key, final T value)
+    {
+        Boolean isMember = redisTemplate.opsForSet().isMember(key, value);
+        return isMember != null && isMember;
+    }
+
+    /**
+     * 从Set中移除成员
+     *
+     * @param key 缓存键值
+     * @param values 要移除的成员
+     * @return 成功移除的成员数量
+     */
+    public <T> long sRemove(final String key, final T... values)
+    {
+        Long count = redisTemplate.opsForSet().remove(key, values);
+        return count == null ? 0 : count;
+    }
+
+    /**
+     * 随机获取Set中的一个成员（不删除）
+     *
+     * @param key 缓存键值
+     * @return 随机成员
+     */
+    public <T> T sRandomMember(final String key)
+    {
+        return (T) redisTemplate.opsForSet().randomMember(key);
+    }
+
+    /**
+     * 随机获取Set中的多个成员（不删除）
+     *
+     * @param key 缓存键值
+     * @param count 获取的数量
+     * @return 随机成员列表
+     */
+    public <T> List<T> sRandomMembers(final String key, final long count)
+    {
+        return redisTemplate.opsForSet().randomMembers(key, count);
+    }
+
+    /**
+     * 随机获取Set中的多个不重复成员（不删除）
+     *
+     * @param key 缓存键值
+     * @param count 获取的数量
+     * @return 随机成员集合
+     */
+    public <T> Set<T> sDistinctRandomMembers(final String key, final long count)
+    {
+        return redisTemplate.opsForSet().distinctRandomMembers(key, count);
+    }
+
+    /**
+     * 随机弹出Set中的一个成员（删除）
+     *
+     * @param key 缓存键值
+     * @return 弹出的成员
+     */
+    public <T> T sPop(final String key)
+    {
+        return (T) redisTemplate.opsForSet().pop(key);
+    }
+
+    /**
+     * 随机弹出Set中的多个成员（删除）
+     *
+     * @param key 缓存键值
+     * @param count 弹出的数量
+     * @return 弹出的成员列表
+     */
+    public <T> List<T> sPop(final String key, final long count)
+    {
+        return redisTemplate.opsForSet().pop(key, count);
+    }
+
+    /**
+     * 将成员从源Set移动到目标Set
+     *
+     * @param sourceKey 源Set的键
+     * @param value 要移动的成员
+     * @param destKey 目标Set的键
+     * @return true=移动成功；false=移动失败
+     */
+    public <T> boolean sMove(final String sourceKey, final T value, final String destKey)
+    {
+        Boolean result = redisTemplate.opsForSet().move(sourceKey, value, destKey);
+        return result != null && result;
+    }
+
+    /**
+     * 获取多个Set的交集
+     *
+     * @param key 第一个Set的键
+     * @param otherKeys 其他Set的键
+     * @return 交集结果
+     */
+    public <T> Set<T> sIntersect(final String key, final String... otherKeys)
+    {
+        return redisTemplate.opsForSet().intersect(key, Arrays.asList(otherKeys));
+    }
+
+    /**
+     * 获取多个Set的交集并存储到目标Set
+     *
+     * @param key 第一个Set的键
+     * @param otherKey 第二个Set的键
+     * @param destKey 目标Set的键
+     * @return 交集的成员数量
+     */
+    public long sIntersectAndStore(final String key, final String otherKey, final String destKey)
+    {
+        Long count = redisTemplate.opsForSet().intersectAndStore(key, otherKey, destKey);
+        return count == null ? 0 : count;
+    }
+
+    /**
+     * 获取多个Set的并集
+     *
+     * @param key 第一个Set的键
+     * @param otherKeys 其他Set的键
+     * @return 并集结果
+     */
+    public <T> Set<T> sUnion(final String key, final String... otherKeys)
+    {
+        return redisTemplate.opsForSet().union(key, Arrays.asList(otherKeys));
+    }
+
+    /**
+     * 获取多个Set的并集并存储到目标Set
+     *
+     * @param key 第一个Set的键
+     * @param otherKey 第二个Set的键
+     * @param destKey 目标Set的键
+     * @return 并集的成员数量
+     */
+    public long sUnionAndStore(final String key, final String otherKey, final String destKey)
+    {
+        Long count = redisTemplate.opsForSet().unionAndStore(key, otherKey, destKey);
+        return count == null ? 0 : count;
+    }
+
+    /**
+     * 获取多个Set的差集
+     *
+     * @param key 第一个Set的键
+     * @param otherKeys 其他Set的键
+     * @return 差集结果（在key中但不在otherKeys中的成员）
+     */
+    public <T> Set<T> sDifference(final String key, final String... otherKeys)
+    {
+        return redisTemplate.opsForSet().difference(key, Arrays.asList(otherKeys));
+    }
+
+    /**
+     * 获取多个Set的差集并存储到目标Set
+     *
+     * @param key 第一个Set的键
+     * @param otherKey 第二个Set的键
+     * @param destKey 目标Set的键
+     * @return 差集的成员数量
+     */
+    public long sDifferenceAndStore(final String key, final String otherKey, final String destKey)
+    {
+        Long count = redisTemplate.opsForSet().differenceAndStore(key, otherKey, destKey);
+        return count == null ? 0 : count;
     }
 
     /**
@@ -250,6 +448,18 @@ public class RedisService {
     }
 
     /**
+     * 删除Hash中的数据
+     *
+     * @param key Redis键
+     * @param hKey Hash键
+     */
+    public Long deleteCacheMapValue(final String key, final String hKey)
+    {
+        HashOperations hashOperations = redisTemplate.opsForHash();
+        return hashOperations.delete(key, hKey);
+    }
+
+    /**
      * 获取Hash中的数据
      *
      * @param key Redis键
@@ -272,6 +482,16 @@ public class RedisService {
     public <T> List<T> getMultiCacheMapValue(final String key, final Collection<Object> hKeys)
     {
         return redisTemplate.opsForHash().multiGet(key, hKeys);
+    }
+
+    /**
+     * 获得缓存的Map大小
+     *
+     * @param key
+     * @return
+     */
+    public Long getCacheMapLength(final String key) {
+        return redisTemplate.opsForHash().size(key);
     }
 
     /**
