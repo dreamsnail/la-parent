@@ -170,8 +170,8 @@ public class TencentHandle implements BaseHandle {
           "                \"cos:InitiateMultipartUpload\",\n" +
           "                \"cos:UploadPart\",\n" +
           "                \"cos:CompleteMultipartUpload\",\n" +
+          "                \"cos:ListMultipartUploads\",\n" +
           "                \"cos:AbortMultipartUpload\"\n" +
-          "                \"cos:ListMultipartUploads\"\n" +
           "            ],\n" +
           "            \"effect\": \"allow\",\n" +
           "            \"resource\": [\n" +
