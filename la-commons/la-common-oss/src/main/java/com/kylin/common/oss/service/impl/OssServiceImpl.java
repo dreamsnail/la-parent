@@ -16,7 +16,7 @@ import java.util.Map;
 
 /**
  * 存储服务实现
- * 
+ *
  * @author wuhao
  * @version 1.0 - 2025/6/8
  */
@@ -96,9 +96,16 @@ public class OssServiceImpl implements OssService {
     return getDirectUploadPolicy(fileType, null, null);
   }
 
+  @Override
+  public String formatFileKey(String fileUrl) {
+    BaseHandle handle = getHandle();
+    return handle.formatFileKey(fileUrl);
+  }
+
+
   /**
    * 获取对应的处理器
-   * 
+   *
    * @return 处理器实例
    */
   private BaseHandle getHandle() {

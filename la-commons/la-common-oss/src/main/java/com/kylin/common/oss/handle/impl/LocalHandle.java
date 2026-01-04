@@ -18,7 +18,7 @@ import java.util.Map;
 
 /**
  * 本地存储实现
- * 
+ *
  * @author wuhao
  * @version 1.0 - 2025/6/8
  */
@@ -79,4 +79,10 @@ public class LocalHandle implements BaseHandle {
         // 本地存储不支持前端直传
         return null;
     }
+
+    @Override
+    public String formatFileKey(String fileUrl) {
+        return fileUrl;
+    }
+
 }

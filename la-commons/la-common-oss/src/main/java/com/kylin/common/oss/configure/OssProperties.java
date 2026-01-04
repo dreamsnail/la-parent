@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * OSS配置
- * 
+ *
  * @author wuhao
  * @version 1.0.0 - 2025/5/9
  */
@@ -101,6 +101,8 @@ public class OssProperties {
         private String bucketName;
         /** 访问域名 */
         private String domain;
+        /** 临时连接失效时间 默认1800秒(30分钟) */
+        private Long expireTime = 1800L;
     }
 
     @Data
