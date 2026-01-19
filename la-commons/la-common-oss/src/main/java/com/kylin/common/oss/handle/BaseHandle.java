@@ -34,6 +34,14 @@ public interface BaseHandle {
     boolean delete(String filePath);
 
     /**
+     * 获取临时文件访问URL
+     *
+     * @param filePath 文件路径
+     * @return 文件访问URL
+     */
+    String getTempFileUrl(String filePath);
+
+    /**
      * 获取文件访问URL
      *
      * @param filePath 文件路径

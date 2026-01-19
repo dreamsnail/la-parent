@@ -45,7 +45,15 @@ public interface OssService {
   boolean delete(String filePath);
 
   /**
-   * 获取文件访问URL
+   * 获取文件访问URL(临时url)
+   *
+   * @param filePath 文件路径
+   * @return 文件访问URL
+   */
+  String getTempFileUrl(String filePath);
+
+  /**
+   * 获取文件访问URL(临时url)
    *
    * @param filePath 文件路径
    * @return 文件访问URL

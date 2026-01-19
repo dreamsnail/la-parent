@@ -106,6 +106,10 @@ public class HuaweiHandle implements BaseHandle {
         return "https://" + ossProperties.getHuawei().getBucketName() + "." +
                 ossProperties.getHuawei().getEndpoint() + "/" + filePath;
     }
+    @Override
+    public String getTempFileUrl(String filePath) {
+        return null;
+    }
 
     @Override
     public boolean supportDirectUpload() {

@@ -125,6 +125,11 @@ public class TencentHandle implements BaseHandle {
     }
 
     @Override
+    public String getTempFileUrl(String filePath) {
+        return null;
+    }
+
+    @Override
     public boolean supportDirectUpload() {
         // 腾讯云COS支持前端直传
         return true;

@@ -69,6 +69,11 @@ public class LocalHandle implements BaseHandle {
     }
 
     @Override
+    public String getTempFileUrl(String filePath) {
+        return null;
+    }
+
+    @Override
     public boolean supportDirectUpload() {
         // 本地存储不支持前端直传
         return false;

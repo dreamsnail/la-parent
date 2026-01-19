@@ -77,7 +77,7 @@ public class AliyunHandle implements BaseHandle {
     }
 
     @Override
-    public String getFileUrl(String filePath) {
+    public String getTempFileUrl(String filePath) {
         if (!StringUtils.hasText(filePath)) {
             return null;
         }
@@ -93,6 +93,13 @@ public class AliyunHandle implements BaseHandle {
         } finally {
             ossClient.shutdown();
         }
+    }
+    @Override
+    public String getFileUrl(String filePath) {
+        if (!StringUtils.hasText(filePath)) {
+            return null;
+        }
+        return "https://" + ossProperties.getAliyun().getBucketName() + "." + ossProperties.getAliyun().getEndpoint() + "/" + filePath;
     }
 
     @Override

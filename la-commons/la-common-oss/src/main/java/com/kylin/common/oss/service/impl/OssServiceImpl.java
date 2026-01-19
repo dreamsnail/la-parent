@@ -61,6 +61,11 @@ public class OssServiceImpl implements OssService {
     BaseHandle handle = getHandle();
     return handle.getFileUrl(filePath);
   }
+  @Override
+  public String getTempFileUrl(String filePath) {
+    BaseHandle handle = getHandle();
+    return handle.getTempFileUrl(filePath);
+  }
 
   @Override
   public boolean supportDirectUpload() {
