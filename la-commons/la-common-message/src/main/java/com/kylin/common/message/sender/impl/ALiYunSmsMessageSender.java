@@ -73,6 +73,36 @@ public class ALiYunSmsMessageSender implements MessageSender {
     }
 
     /**
+     * 发送其他模板短信
+     * @param message
+     */
+    public void sendMessage(Message message,String templateCode) {
+        try {
+            Client client = createClient();
+
+            SendSmsRequest sendSmsRequest = new SendSmsRequest()
+                    .setPhoneNumbers(message.getTo())
+                    .setSignName(aliyunSmsProperties.getSignName())
+                    .setTemplateCode(templateCode)
+                    .setTemplateParam(message.getContent());
+
+            SendSmsResponse response = client.sendSms(sendSmsRequest);
+
+            if ("OK".equals(response.getBody().getCode())) {
+                log.info("阿里云短信发送成功，手机号：{}，RequestId：{}", message.getTo(), response.getBody().getRequestId());
+            } else {
+                log.error("阿里云短信发送失败，手机号：{}，错误码：{}，错误信息：{}",
+                        message.getTo(), response.getBody().getCode(), response.getBody().getMessage());
+                throw new RuntimeException("短信发送失败：" + response.getBody().getMessage());
+            }
+
+        } catch (Exception e) {
+            log.error("阿里云短信发送异常，手机号：{}", message.getTo(), e);
+            throw new RuntimeException("短信发送异常：" + e.getMessage(), e);
+        }
+    }
+
+    /**
      * 发送验证码短信
      * @param phoneNumber 手机号码
      */
@@ -81,6 +111,19 @@ public class ALiYunSmsMessageSender implements MessageSender {
         message.setTo(phoneNumber);
         message.setContent(content);
         sendMessage(message);
+    }
+
+
+    /**
+     * 发送模板消息
+     * @param phoneNumber 手机号码
+     * @param templateCode 模板code
+     */
+    public void sendTemplateSms(String phoneNumber, String content,String templateCode) {
+        Message message = new Message();
+        message.setTo(phoneNumber);
+        message.setContent(content);
+        sendMessage(message,templateCode);
     }
 
 
