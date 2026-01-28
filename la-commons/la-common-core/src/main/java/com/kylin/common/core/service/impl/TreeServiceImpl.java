@@ -1,5 +1,6 @@
 package com.kylin.common.core.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
@@ -84,6 +85,16 @@ public abstract class TreeServiceImpl<M extends TreeMapper<T>, T extends TreeEnt
 
         List<T> list = this.mapper.selectList(queryWrapper);
 
+        // 设置缓存数据
+        this.setCache(list);
+
+        return list;
+    }
+
+    @Override
+    public List<T> list(Wrapper<T> queryWrapper) {
+
+        List<T> list = this.mapper.selectList(queryWrapper);
         // 设置缓存数据
         this.setCache(list);
 

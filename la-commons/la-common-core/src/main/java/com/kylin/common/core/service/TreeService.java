@@ -1,5 +1,6 @@
 package com.kylin.common.core.service;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.kylin.common.core.entity.TreeEntity;
 
 import java.io.Serializable;
@@ -36,6 +37,14 @@ public interface TreeService<T extends TreeEntity<T>> extends BaseService<T> {
      * @version 1.0  by wuhao at 2019-03-12
      */
     List<T> list(T entity);
+
+    /**
+     * 根据条件获取list结果
+     * @param queryWrapper 查询条件
+     * @return
+     * @version 1.0  by wuhao at 2019-03-12
+     */
+    List<T> list(Wrapper<T> queryWrapper);
 
     /**
      * 新增数据
