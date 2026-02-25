@@ -3,6 +3,7 @@ package com.kylin.common.core.exception;
 import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.exception.NotPermissionException;
 import cn.dev33.satoken.exception.NotRoleException;
+import cn.dev33.satoken.exception.SaTokenException;
 import com.kylin.common.core.beans.GlobalResultCode;
 import com.kylin.common.core.beans.ResultBean;
 import lombok.extern.slf4j.Slf4j;
@@ -89,7 +90,7 @@ public class ExceptionHandlerAdvice {
 	 * @version 1.0 - 2025/8/14
 	 */
 	@ExceptionHandler(value = {NotPermissionException.class, NotRoleException.class})
-	public ResultBean<Serializable> handleNotPermissionException(NotPermissionException e){
+	public ResultBean<Serializable> handleNotPermissionException(SaTokenException e){
 		log.warn(e.getMessage(),e);
 		return new ResultBean<>(GlobalResultCode.FORBIDDEN);
 	}
