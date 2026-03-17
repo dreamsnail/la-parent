@@ -21,6 +21,9 @@ import javax.servlet.http.HttpServletRequest;
 import java.io.Serializable;
 import java.lang.reflect.Method;
 import java.util.Objects;
+import java.util.List;
+import java.util.ArrayList;
+import javax.servlet.http.HttpServletResponse;
 
 /**
  * API请求接口统一拦截器
@@ -80,7 +83,7 @@ public class ApiInterceptor {
             if(!Objects.isNull(requestAttributes)) {
                 HttpServletRequest request = requestAttributes.getRequest();
                 //日志分类,可根据不用的属性分类日志
-                String inParams = JSON.toJSONString(ObjectUtils.isEmpty(pjp.getArgs()) ? request.getParameterMap() : pjp.getArgs());
+                String inParams = JSON.toJSONString(filterParams(pjp.getArgs(), request));
                 String result = JSON.toJSONString(resultBean);
                 logger.info("\n【接口名称】: {} \n【接口路径】：{} \n【接口入参】：{} \n【接口出参】：{} \n【接口耗时】：{} ms",
                         pjp.getSignature().getName(),
@@ -92,5 +95,29 @@ public class ApiInterceptor {
         }
         return  resultBean;
     }
+
+    /**
+     * 过滤掉 HttpServletRequest 和 HttpServletResponse 类型的参数，避免序列化时报错
+     * @param params 原始参数数组
+     * @param request 当前请求对象
+     * @return 过滤后的参数
+     * @author wuhao
+     * @since 1.0.0
+     */
+    private Object filterParams(Object[] params, HttpServletRequest request) {
+        if (ObjectUtils.isEmpty(params)) {
+            return request.getParameterMap();
+        }
+
+        List<Object> filteredParams = new ArrayList<>();
+        for (Object param : params) {
+            if (!(param instanceof HttpServletRequest || param instanceof HttpServletResponse)) {
+                filteredParams.add(param);
+            }
+        }
+
+        return filteredParams.isEmpty() ? request.getParameterMap() : filteredParams.toArray();
+    }
+
 
 }
