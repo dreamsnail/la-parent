@@ -70,4 +70,17 @@ public class Page<T> extends com.baomidou.mybatisplus.extension.plugins.paginati
         return this.maxLimit;
     }
 
+
+    /**
+     * 扩展对象
+     */
+    private Object extend;
+
+    public Object getExtend() {
+        return extend;
+    }
+
+    public void setExtend(Object extend) {
+        this.extend = extend;
+    }
 }
