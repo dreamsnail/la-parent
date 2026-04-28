@@ -7,8 +7,6 @@ import com.baomidou.mybatisplus.extension.activerecord.Model;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.Setter;
-import org.apache.commons.lang3.StringUtils;
-
 import java.util.Date;
 
 /**
@@ -21,9 +19,9 @@ import java.util.Date;
 public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
 
     /**状态类型： 正常 */
-    public static final String STATUS_NORMAL = "0";
+    public static final Integer STATUS_NORMAL = 1;
     /**状态类型： 禁用 */
-    public static final String STATUS_DISABLE = "-1";
+    public static final Integer STATUS_DISABLE = 2;
 
     @TableId(type = IdType.AUTO)
     @ApiModelProperty(value = "主键ID")
@@ -51,9 +49,9 @@ public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
     protected Date updateTime;
 
     /** 状态 */
-    @TableField(whereStrategy = FieldStrategy.NOT_EMPTY)
-    @ApiModelProperty(value = "状态，0正常；-1禁用")
-    protected String status;
+    @TableField(whereStrategy = FieldStrategy.NOT_NULL)
+    @ApiModelProperty(value = "状态，1正常；2禁用")
+    protected Integer status;
 
     /** 逻辑删除值 */
     @TableLogic
@@ -88,8 +86,8 @@ public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
      * @version 1.0  by wuhao at 2019/6/24
      */
     public void perInsert(){
-        if (StringUtils.isBlank(this.getStatus())) {
-            this.setStatus("0");
+        if (this.getStatus() == null) {
+            this.setStatus(STATUS_NORMAL);
         }
     }
 
@@ -125,7 +123,7 @@ public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
         return updateTime;
     }
 
-    public String getStatus() {
+    public Integer getStatus() {
         return this.status;
     }
 
