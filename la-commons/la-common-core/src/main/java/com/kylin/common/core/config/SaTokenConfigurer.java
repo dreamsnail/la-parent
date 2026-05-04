@@ -6,17 +6,33 @@ import cn.dev33.satoken.interceptor.SaInterceptor;
 import cn.dev33.satoken.router.SaHttpMethod;
 import cn.dev33.satoken.router.SaRouter;
 import cn.dev33.satoken.stp.StpUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 /**
  * Sa-Token 配置类
  */
 @Configuration
+@EnableConfigurationProperties(SaTokenProperties.class)
 public class SaTokenConfigurer implements WebMvcConfigurer {
+
+    /** 默认不需要登录校验的路径 */
+    private static final List<String> DEFAULT_EXCLUDE_PATHS = Arrays.asList(
+            "/", "/code", "/auth/login", "/oss/**", "/error", "/favicon.ico"
+    );
+
+    @Autowired
+    private SaTokenProperties saTokenProperties;
+
     // Sa-Token 参数配置，参考文档：https://sa-token.cc
     // 此配置会覆盖 application.yml 中的配置
     @Bean
@@ -37,10 +53,13 @@ public class SaTokenConfigurer implements WebMvcConfigurer {
     // 注册 Sa-Token 拦截器，打开注解式鉴权功能
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        List<String> excludePaths = new ArrayList<>(DEFAULT_EXCLUDE_PATHS);
+        excludePaths.addAll(saTokenProperties.getExcludePathPatterns());
+
         // 注册 Sa-Token 拦截器，校验规则为 StpUtil.checkLogin() 登录校验。
         registry.addInterceptor(new SaInterceptor(handle -> StpUtil.checkLogin()))
                 .addPathPatterns("/**")
-                .excludePathPatterns("/", "/code", "/auth/login", "/oss/**", "/error", "/favicon.ico").order(1);
+                .excludePathPatterns(excludePaths).order(1);
 
         // 注册 Sa-Token 拦截器，打开注解式鉴权功能
         registry.addInterceptor(new SaInterceptor()).addPathPatterns("/**").order(0);

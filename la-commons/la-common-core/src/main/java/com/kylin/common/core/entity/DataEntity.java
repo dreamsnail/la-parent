@@ -19,9 +19,9 @@ import java.util.Date;
 public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
 
     /**状态类型： 正常 */
-    public static final Integer STATUS_NORMAL = 1;
+    public static final Integer STATUS_NORMAL = 0;
     /**状态类型： 禁用 */
-    public static final Integer STATUS_DISABLE = 2;
+    public static final Integer STATUS_DISABLE = 1;
 
     @TableId(type = IdType.AUTO)
     @ApiModelProperty(value = "主键ID")
