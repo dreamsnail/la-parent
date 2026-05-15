@@ -36,7 +36,7 @@
         <fastjson.version>2.0.53</fastjson.version>
         <easypoi.version>4.3.0</easypoi.version>
         <poi.version>4.1.2</poi.version>
-        <common-pool.version>2.6.2</common-pool.version>
+        <common-pool.version>2.11.1</common-pool.version>
         <velocity.version>1.7</velocity.version>
 
         <swagger.fox.version>3.0.0</swagger.fox.version>

@@ -33,7 +33,7 @@
         <dependency>
             <groupId>org.redisson</groupId>
             <artifactId>redisson-spring-boot-starter</artifactId>
-            <version>3.26.0</version> <!-- 适配 Spring Boot 2.x/3.x -->
+            <version>3.17.7</version>
         </dependency>
 
         <dependency>
