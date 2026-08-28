@@ -19,9 +19,9 @@ import java.util.Date;
 public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
 
     /**状态类型： 正常 */
-    public static final Integer STATUS_NORMAL = 0;
+    public static final String STATUS_NORMAL = "0";
     /**状态类型： 禁用 */
-    public static final Integer STATUS_DISABLE = 1;
+    public static final String STATUS_DISABLE = "1";
 
     @TableId(type = IdType.AUTO)
     @ApiModelProperty(value = "主键ID")
@@ -51,7 +51,7 @@ public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
     /** 状态 */
     @TableField(whereStrategy = FieldStrategy.NOT_NULL)
     @ApiModelProperty(value = "状态，1正常；2禁用")
-    protected Integer status;
+    protected String status;
 
     /** 逻辑删除值 */
     @TableLogic
@@ -123,7 +123,7 @@ public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
         return updateTime;
     }
 
-    public Integer getStatus() {
+    public String getStatus() {
         return this.status;
     }
 

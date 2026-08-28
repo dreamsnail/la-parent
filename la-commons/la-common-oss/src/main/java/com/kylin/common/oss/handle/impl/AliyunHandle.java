@@ -127,7 +127,7 @@ public class AliyunHandle implements BaseHandle {
             OSS ossClient = createOSSClient();
 
             // 设置上传回调URL（可选）
-            long expireEndTime = System.currentTimeMillis() + expireTime;
+            long expireEndTime = System.currentTimeMillis() + expireTime * 1000L;
             Date expiration = new Date(expireEndTime);
 
             // PostObject请求最大可支持的文件大小为5 GB，即CONTENT_LENGTH_RANGE为5*1024*1024*1024。

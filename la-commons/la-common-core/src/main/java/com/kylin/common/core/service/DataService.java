@@ -124,7 +124,7 @@ public interface DataService<T extends DataEntity<?>> extends BaseService<T> {
      * @return
      * @version 1.0  by wuhao at 2019-08-13
      */
-    int updateStatus(Long id, Integer status);
+    int updateStatus(Long id, String status);
 
     /**
      * 根据 columnMap 条件，删除记录

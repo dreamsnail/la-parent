@@ -203,7 +203,7 @@ public abstract class DataServiceImpl<M extends DataMapper<T>, T extends DataEnt
      * @version 1.0  by wuhao at 2020/9/1
      */
     @Override
-    public int updateStatus(Long id, Integer status){
+    public int updateStatus(Long id, String status){
         com.kylin.common.core.validator.Assert.isBlank("缺少编号或状态值", id, status);
         UpdateWrapper<T> updateWrapper = new UpdateWrapper<>();
         updateWrapper.set("status", status)

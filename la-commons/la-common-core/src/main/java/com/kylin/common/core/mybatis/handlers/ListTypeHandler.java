@@ -1,8 +1,8 @@
 package com.kylin.common.core.mybatis.handlers;
 
 import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONWriter;
 import com.baomidou.mybatisplus.core.toolkit.ReflectionKit;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -25,7 +25,8 @@ import java.util.List;
 public abstract class ListTypeHandler<T> extends BaseTypeHandler<List<T>> {
     @Override
     public void setNonNullParameter(PreparedStatement ps, int i, List<T> parameter, JdbcType jdbcType) throws SQLException {
-        String content = ObjectUtils.isEmpty(parameter) ? null : JSON.toJSONString(parameter);
+        String content = ObjectUtils.isEmpty(parameter) ? null : JSON.toJSONString(parameter,JSONWriter.Feature.WriteMapNullValue,
+                JSONWriter.Feature.WriteNullListAsEmpty, JSONWriter.Feature.WriteNullStringAsEmpty);
         ps.setString(i, content);
     }
     @Override
@@ -49,7 +50,7 @@ public abstract class ListTypeHandler<T> extends BaseTypeHandler<List<T>> {
 
 
     protected Class<T> currentModelClass() {
-        return (Class<T>) ReflectionKit.getSuperClassGenericType(this.getClass(), ListTypeHandler.class, 1);
+        return (Class<T>) ReflectionKit.getSuperClassGenericType(this.getClass(), ListTypeHandler.class, 0);
     }
 
     /**
