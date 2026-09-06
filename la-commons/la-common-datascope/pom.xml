@@ -29,6 +29,13 @@
             <artifactId>la-common-redis</artifactId>
         </dependency>
 
+        <!-- 4.0：DataScopeUtils 补充单元测试 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <build>

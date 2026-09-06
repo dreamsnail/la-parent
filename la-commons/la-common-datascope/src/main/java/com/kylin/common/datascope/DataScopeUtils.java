@@ -104,49 +104,71 @@ public class DataScopeUtils {
             return;
         }
 
+        // 4.0：补单元测试时发现的问题——如果 effectiveRoles 里的角色全部因为缺少必要的
+        // 列名参数（比如这张表没有部门字段，调用方没传 deptColumn）而无法生成条件，
+        // 下面 queryWrapper.and(w -> {...}) 的 consumer 里就会什么都不添加，
+        // 生成出来的是字面意义上的 "WHERE ()"——这是非法 SQL，会在真正执行查询时报语法错误，
+        // 而不是像其它"跳过"分支那样安全地退化成不加过滤。这里提前筛掉这些角色，
+        // 一个都不剩的话直接跳过整个 and(...) 调用。
+        List<Role> applicableRoles = effectiveRoles.stream()
+                .filter(r -> canApply(r, deptColumn, userColumn))
+                .collect(Collectors.toList());
+        if (applicableRoles.isEmpty()) {
+            log.warn("用户 {} 名下角色的数据权限类型都缺少必要的列名参数或类型未知，跳过数据权限过滤", user.getUsername());
+            return;
+        }
+
         queryWrapper.and(w -> {
-            for (int i = 0; i < effectiveRoles.size(); i++) {
+            for (int i = 0; i < applicableRoles.size(); i++) {
                 if (i > 0) {
                     w.or();
                 }
-                appendRoleCondition(w, effectiveRoles.get(i), user, deptColumn, userColumn);
+                appendRoleCondition(w, applicableRoles.get(i), user, deptColumn, userColumn);
             }
         });
     }
 
+    /** 判断这个角色的数据权限类型，在给定的列名参数下能不能生成出一个真实条件 */
+    private static boolean canApply(Role role, String deptColumn, String userColumn) {
+        switch (role.getDataScope()) {
+            case DATA_SCOPE_CUSTOM:
+            case DATA_SCOPE_DEPT:
+            case DATA_SCOPE_DEPT_AND_CHILD:
+                if (StringUtils.isBlank(deptColumn)) {
+                    log.warn("角色 {} 的数据权限类型需要 deptColumn，但调用方没有传，这个角色的条件被忽略", role.getRoleKey());
+                    return false;
+                }
+                return true;
+            case DATA_SCOPE_SELF:
+                if (StringUtils.isBlank(userColumn)) {
+                    log.warn("角色 {} 是仅本人数据权限，但没有传 userColumn，这个角色的条件被忽略", role.getRoleKey());
+                    return false;
+                }
+                return true;
+            default:
+                log.warn("角色 {} 的数据权限类型 {} 未知，这个角色的条件被忽略", role.getRoleKey(), role.getDataScope());
+                return false;
+        }
+    }
+
+    /** 拼接单个角色的数据权限条件，调用前必须先经过 canApply 确认可以生成条件 */
     private static void appendRoleCondition(QueryWrapper<?> w, Role role, LoginUser user, String deptColumn, String userColumn) {
         switch (role.getDataScope()) {
             case DATA_SCOPE_CUSTOM:
-                if (StringUtils.isBlank(deptColumn)) {
-                    log.warn("角色 {} 是自定义数据权限，但没有传 deptColumn，这个角色的条件被忽略", role.getRoleKey());
-                    break;
-                }
                 w.inSql(deptColumn, "SELECT dept_id FROM sys_role_dept WHERE role_id = " + role.getId());
                 break;
             case DATA_SCOPE_DEPT:
-                if (StringUtils.isBlank(deptColumn)) {
-                    log.warn("角色 {} 是本部门数据权限，但没有传 deptColumn，这个角色的条件被忽略", role.getRoleKey());
-                    break;
-                }
                 w.eq(deptColumn, user.getDeptId());
                 break;
             case DATA_SCOPE_DEPT_AND_CHILD:
-                if (StringUtils.isBlank(deptColumn)) {
-                    log.warn("角色 {} 是本部门及以下数据权限，但没有传 deptColumn，这个角色的条件被忽略", role.getRoleKey());
-                    break;
-                }
                 w.inSql(deptColumn, "SELECT dept_id FROM sys_dept WHERE dept_id = " + user.getDeptId()
                         + " OR find_in_set(" + user.getDeptId() + ", parent_ids)");
                 break;
             case DATA_SCOPE_SELF:
-                if (StringUtils.isBlank(userColumn)) {
-                    log.warn("角色 {} 是仅本人数据权限，但没有传 userColumn，这个角色的条件被忽略", role.getRoleKey());
-                    break;
-                }
                 w.eq(userColumn, user.getUserId());
                 break;
             default:
-                log.warn("角色 {} 的数据权限类型 {} 未知，这个角色的条件被忽略", role.getRoleKey(), role.getDataScope());
+                // 不会走到这里——canApply 已经把未知类型过滤掉了
                 break;
         }
     }

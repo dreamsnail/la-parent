@@ -156,6 +156,13 @@
             <version>5.2</version>
         </dependency>
 
+        <!-- 4.0：核心基类/鉴权逻辑补充单元测试，JUnit5 + Mockito（含 mockStatic 支持） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <build>
