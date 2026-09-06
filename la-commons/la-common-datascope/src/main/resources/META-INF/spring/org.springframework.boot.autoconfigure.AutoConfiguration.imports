@@ -1,3 +1,1 @@
 com.kylin.common.datascope.service.DataScopeService
-com.kylin.common.datascope.aspect.DataScopeAspect
-com.kylin.common.datascope.DataScopeMybatisPlusConfig
