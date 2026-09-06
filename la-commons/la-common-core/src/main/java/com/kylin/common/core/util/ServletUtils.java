@@ -4,6 +4,8 @@
 package com.kylin.common.core.util;
 
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -22,6 +24,8 @@ import java.util.stream.Collectors;
  * @version 2014-8-19
  */
 public class ServletUtils {
+
+	private static final Logger log = LoggerFactory.getLogger(ServletUtils.class);
 
 	private ServletUtils() {
 		throw new IllegalStateException("Utility class");
@@ -66,7 +70,7 @@ public class ServletUtils {
 				return null;
 			}
 		}catch (Exception e) {
-			e.printStackTrace();
+			log.warn("解析请求参数 {} 为整数失败", name, e);
 		}
 		return null;
 	}
@@ -168,9 +172,12 @@ public class ServletUtils {
 				try {
 					inet = InetAddress.getLocalHost();
 				} catch (UnknownHostException e) {
-					e.printStackTrace();
+					log.warn("获取本机 IP 失败", e);
 				}
-				ipAddress= inet.getHostAddress();
+				// 4.0：inet 解析失败时保留原来的 127.0.0.1，不要在这里 NPE
+				if (inet != null) {
+					ipAddress = inet.getHostAddress();
+				}
 			}
 		}
 		//对于通过多个代理的情况，第一个IP为客户端真实IP,多个IP按照','分割

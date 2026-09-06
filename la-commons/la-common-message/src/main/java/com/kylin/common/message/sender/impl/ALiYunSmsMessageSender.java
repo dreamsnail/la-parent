@@ -12,10 +12,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * 阿里云短信发送服务
+ * 阿里云短信发送服务。
+ * 4.0：补上显式 bean 名（跟 emailMessageSender/smsMessageSender 统一风格），
+ * 按渠道注入的时候用 @Qualifier("aliyunSmsMessageSender") 精确指定。
  */
 @Slf4j
-@Component
+@Component("aliyunSmsMessageSender")
 public class ALiYunSmsMessageSender implements MessageSender {
 
     @Autowired

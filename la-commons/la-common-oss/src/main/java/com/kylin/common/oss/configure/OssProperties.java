@@ -25,15 +25,14 @@ public class OssProperties {
     /** 阿里云配置 */
     private Aliyun aliyun = new Aliyun();
 
-    /** 七牛云配置 */
-    private Qiniu qiniu = new Qiniu();
-
-    /** 京东云配置 */
-    private Jdcloud jdcloud = new Jdcloud();
-
     /** 华为云配置 */
     private Huawei huawei = new Huawei();
 
+    /**
+     * 4.0：去掉了 QINIU/JDCLOUD 这两个枚举值——它们一直只有配置项，没有对应的 BaseHandle
+     * 实现类，选中会在运行时直接抛 RuntimeException。真要支持七牛云/京东云，
+     * 先把对应的 BaseHandle 实现补上，再把枚举值加回来。
+     */
     public enum Type {
         /**
          * 本地
@@ -47,14 +46,6 @@ public class OssProperties {
          * 阿里云
          */
         ALIYUN,
-        /**
-         * 七牛云
-         */
-        QINIU,
-        /**
-         * 京东云
-         */
-        JDCLOUD,
         /**
          * 华为云
          */
@@ -103,32 +94,6 @@ public class OssProperties {
         private String domain;
         /** 临时连接失效时间 默认1800秒(30分钟) */
         private Long expireTime = 1800L;
-    }
-
-    @Data
-    public static class Qiniu {
-        /** 七牛云 AccessKey */
-        private String accessKey;
-        /** 七牛云 SecretKey */
-        private String secretKey;
-        /** 七牛云 存储空间名称 */
-        private String bucketName;
-        /** 七牛云 访问域名 */
-        private String domain;
-    }
-
-    @Data
-    public static class Jdcloud {
-        /** 京东云 AccessKey */
-        private String accessKey;
-        /** 京东云 SecretKey */
-        private String secretKey;
-        /** 京东云 OSS 地域 */
-        private String endpoint;
-        /** 京东云 OSS 存储桶名称 */
-        private String bucketName;
-        /** 访问域名 */
-        private String domain;
     }
 
     @Data

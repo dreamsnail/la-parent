@@ -11,22 +11,12 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties("spring.data.elastic")
 public class ElasticSearchProperties {
 
-    private String hostAndPort;
-
     private String host;
     private int port;
 
     private boolean isAuth;
     private String username;
     private String password;
-
-    public String getHostAndPort() {
-        return hostAndPort;
-    }
-
-    public void setHostAndPort(String hostAndPort) {
-        this.hostAndPort = hostAndPort;
-    }
 
     public String getHost() {
         return host;

@@ -12,8 +12,8 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
  * @version 1.0 - 2025/1/7
  */
 
-//@Configuration
-//@ConditionalOnClass(JavaMailSender.class)
+@Configuration
+@ConditionalOnClass(JavaMailSender.class)
 public class MailAutoConfiguration {
 
     @Bean

@@ -5,7 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
 /**
- * 微信配置
+ * OSS 配置
  * @author wuhao
  * @version 1.0 - 2022/8/15
  */

@@ -2,19 +2,22 @@ package com.kylin.common.kafka.logback;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.AppenderBase;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.producer.*;
-import org.springframework.stereotype.Component;
 
 import java.util.Properties;
 
 /**
- * 自定义KafkaAppender将日志输出到Kafka中
+ * 自定义KafkaAppender将日志输出到Kafka中。
+ * 4.0：去掉了 @Component——Logback 是从 logback.xml 里按类名反射实例化 appender 的，
+ * 不是从 Spring 容器里取，这个注解一直是无效的，加不加都不会被 Spring 管理。
+ * 内部报错统一用 Logback 自带的 addError(...)（写进 Logback 自己的状态管理器），
+ * 不用 SLF4J 的 log.error(...)——如果这个 appender 挂在 root logger 上，
+ * 用 SLF4J 打错误日志会经过同一套日志管道，一旦 Kafka 发送持续失败就会
+ * 自己触发自己、形成死循环。
+ *
  * @author liuyazhuang
  *
  */
-@Component
-@Slf4j
 public class KafkaAppender extends AppenderBase<ILoggingEvent> {
 
     Producer<String, Object> producer;
@@ -29,7 +32,6 @@ public class KafkaAppender extends AppenderBase<ILoggingEvent> {
         if(this.formatter == null){
             this.formatter = new MessageFormatter();
         }
-        System.out.println("============>"+(this.enable == false));
         if(this.enable) {
             super.start();
             this.producer = new KafkaProducer<String, Object>(getProperties());
@@ -52,9 +54,9 @@ public class KafkaAppender extends AppenderBase<ILoggingEvent> {
             this.producer.send(new ProducerRecord(this.topic, payload), new Callback() {
                 @Override
                 public void onCompletion(RecordMetadata recordMetadata, Exception e) {
-                    System.out.println(1111);
-                    System.out.println(e);
-                    System.out.println();
+                    if (e != null) {
+                        addError("日志转发到 Kafka 失败", e);
+                    }
                 }
             });
         }
