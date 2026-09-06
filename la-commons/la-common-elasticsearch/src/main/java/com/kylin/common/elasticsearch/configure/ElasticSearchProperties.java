@@ -4,11 +4,13 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * elasticsearch 配置
+ * 4.0：前缀统一改成 la.*——这不是 spring-data-elasticsearch 官方的属性类，
+ * 借用 spring.* 保留命名空间容易和官方以后新增的真实配置项冲突。
  *
  * @author wuhao
  * @version 1.0 - 2021-03-11
  */
-@ConfigurationProperties("spring.data.elastic")
+@ConfigurationProperties("la.elasticsearch")
 public class ElasticSearchProperties {
 
     private String host;

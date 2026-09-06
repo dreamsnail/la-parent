@@ -8,9 +8,12 @@ import java.util.List;
 
 /**
  * Sa-Token 拦截器扩展配置
+ * 4.0：前缀统一改成 la.*——这是框架自己的扩展配置类，不是 sa-token-spring-boot3-starter
+ * 官方的属性类，继续用 sa-token.* 前缀会和官方保留命名空间冲突（比如官方以后加了个
+ * sa-token.interceptor.* 配置，会跟这里打架）。
  */
 @Data
-@ConfigurationProperties(prefix = "sa-token.interceptor")
+@ConfigurationProperties(prefix = "la.security.interceptor")
 public class SaTokenProperties {
 
     /**

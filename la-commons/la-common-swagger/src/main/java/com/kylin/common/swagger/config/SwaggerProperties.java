@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@ConfigurationProperties("swagger")
+@ConfigurationProperties("la.swagger")
 public class SwaggerProperties
 {
     /**

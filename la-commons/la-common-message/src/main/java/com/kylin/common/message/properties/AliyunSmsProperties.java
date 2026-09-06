@@ -7,9 +7,10 @@ import org.springframework.stereotype.Component;
 
 /**
  * 阿里云短信配置属性
+ * 4.0：前缀统一改成 la.*
  */
 @Data
-@ConfigurationProperties(prefix = "aliyun.sms")
+@ConfigurationProperties(prefix = "la.sms.aliyun")
 public class AliyunSmsProperties {
 
     /** AccessKey ID */
