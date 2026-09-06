@@ -7,6 +7,8 @@ import com.kylin.common.log.enums.BusinessStatus;
 import com.kylin.common.log.service.AsyncLogService;
 import com.kylin.common.log.util.LogUtils;
 import com.kylin.common.log.util.TraceUtils;
+import com.kylin.common.core.security.SecurityUtils;
+import com.kylin.common.core.security.domin.LoginUser;
 import org.apache.commons.lang3.StringUtils;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.Signature;
@@ -84,7 +86,12 @@ public class LogAspect
             }
 
             // 获取当前的用户
-//            LoginUser loginUser = SecurityUtils.getLoginUser();
+            LoginUser loginUser = null;
+            try {
+                loginUser = SecurityUtils.getLoginUser();
+            } catch (Exception ignore) {
+                // 未登录场景（比如登录接口本身失败）下取不到登录用户，operName 留空即可，不应该影响日志本身的记录
+            }
 
             // *========数据库日志=========*//
             OperLog operLog = new OperLog();
@@ -103,10 +110,10 @@ public class LogAspect
             operLog.setJsonResult(JSON.toJSONString(jsonResult));
 
             operLog.setOperUrl(LogUtils.getRequest().getRequestURI());
-//            if (loginUser != null)
-//            {
-//                operLog.setOperName(loginUser.getUsername());
-//            }
+            if (loginUser != null)
+            {
+                operLog.setOperName(loginUser.getUsername());
+            }
 
             if (e != null)
             {

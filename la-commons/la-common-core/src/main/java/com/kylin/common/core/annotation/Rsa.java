@@ -26,6 +26,10 @@ public @interface Rsa {
     /** 有效时间间隔,默认两分钟 */
     long period() default 2 * 60 * 1000L;
 
-    /** 头部过滤值，pass的值，用于测试的时候可以不用加密 */
-    String pass() default "test";
+    /**
+     * 头部过滤值，pass的值，用于测试的时候可以不用加密。
+     * 4.0：默认值改为空字符串——必须由宿主应用在 la.rsa.pass 里显式配置一个值才会启用这个旁路，
+     * 且无论配置了什么，生产环境（profile=prod）一律不允许跳过，见 RsaAspect#isBypassAllowed。
+     */
+    String pass() default "";
 }
