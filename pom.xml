@@ -79,6 +79,13 @@
                     <source>${java.version}</source>
                     <target>${java.version}</target>
                     <encoding>${project.build.sourceEncoding}</encoding>
+                    <!-- 4.0：F7 runtime 验证时实测发现——没有这个开关，Controller 里没写
+                         @RequestParam("xxx")/@PathVariable("xxx") 显式名称、直接靠反射拿参数名的
+                         写法（比如 OpenApiController.getExpertList(Long categoryId, String key)）
+                         在 Spring 6 下会直接抛 IllegalArgumentException，请求 500。这是个全局性的、
+                         之前从未被跑到过这几个端点从而一直没暴露的隐患，不是某个 controller 单独的问题，
+                         所以在编译器插件这一层统一打开，而不是逐个端点去补显式参数名。 -->
+                    <parameters>true</parameters>
                 </configuration>
             </plugin>
         </plugins>
