@@ -46,6 +46,11 @@
         <swagger.fox.version>3.0.0</swagger.fox.version>
         <swagger.core.version>1.6.2</swagger.core.version>
         <kaptcha.version>2.3.2</kaptcha.version>
+        <!-- 4.0：Phase 4（R3）SkyWalking 链路追踪，agent 工具包版本要跟实际部署的 Java Agent
+             版本一致。这里锁定 9.6.0——9.7.0 是发布时的最新版，但 Maven Central 上
+             9.7.0 对应的 toolkit parent pom（org.apache.skywalking:java-agent:9.7.0）
+             缺失导致无法解析依赖，9.6.0 是当时能在 Central 上完整找到全部制品的最近版本。 -->
+        <skywalking.version>9.6.0</skywalking.version>
         <pagehelper.boot.version>1.2.12</pagehelper.boot.version>
         <commons-codec.version>1.10</commons-codec.version>
         <commons.io.version>2.5</commons.io.version>
@@ -544,6 +549,16 @@
                 <groupId>org.flywaydb</groupId>
                 <artifactId>flyway-mysql</artifactId>
                 <version>9.22.3</version>
+            </dependency>
+
+            <!-- 4.0：Phase 4（R3）SkyWalking logback 工具包——%tid 转换符 + GRPCLogClientAppender，
+                 见 la-common-log 的 logback-spring.xml。不挂 Java Agent 时这两者都是安全的
+                 no-op（%tid 打印空值，GRPCLogClientAppender 内部判断 agent 未激活就不发送），
+                 所以可以放心作为 la-common-log 的常规依赖，不需要额外的开关。 -->
+            <dependency>
+                <groupId>org.apache.skywalking</groupId>
+                <artifactId>apm-toolkit-logback-1.x</artifactId>
+                <version>${skywalking.version}</version>
             </dependency>
 
         </dependencies>

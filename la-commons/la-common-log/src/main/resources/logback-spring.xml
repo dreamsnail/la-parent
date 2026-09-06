@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
+    <!-- 4.0：Phase 4（R3）SkyWalking 链路追踪——%tid 是 SkyWalking Java Agent 的
+         traceId（跨服务调用由 agent 自动传递/关联）；%X{traceId:-} 是框架自己原有的
+         bizTraceId（TraceFilter 生成的 [ip(appName)^epochMillis^seq] 格式，单进程内
+         肉眼排查用着更直观）。两者不是互相替代关系，一起打进日志，按需取用。
+         没有挂 -javaagent 时 %tid 输出为空，不影响日志正常打印。 -->
+    <conversionRule conversionWord="tid" converterClass="org.apache.skywalking.apm.toolkit.log.logback.v1.x.LogbackPatternConverter"/>
+
     <!-- 控制台输出配置 -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
             <!-- 包含链路追踪ID的日志格式 -->
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId:-}] %logger{50} - %msg%n</pattern>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [biz=%X{traceId:-}] [sw=%tid] %logger{50} - %msg%n</pattern>
             <charset>UTF-8</charset>
         </encoder>
     </appender>
@@ -14,7 +21,7 @@
         <file>logs/application.log</file>
         <encoder>
             <!-- 包含链路追踪ID的日志格式 -->
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId:-}] %logger{50} - %msg%n</pattern>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [biz=%X{traceId:-}] [sw=%tid] %logger{50} - %msg%n</pattern>
             <charset>UTF-8</charset>
         </encoder>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
@@ -24,6 +31,18 @@
             </timeBasedFileNamingAndTriggeringPolicy>
             <maxHistory>30</maxHistory>
         </rollingPolicy>
+    </appender>
+
+    <!-- 4.0：Phase 4（R3）—— 把日志实时上报给 SkyWalking OAP（走 agent 已经建立的 gRPC
+         通道），OAP 落到 ES 里，配合新的日志检索接口做关键词全文检索。这个 appender 本身
+         没有单独的开关：没有挂 -javaagent 时，GRPCLogClientAppender 内部会判断 agent 未激活，
+         安全跳过发送，不会抛异常也不会重试；挂了 agent 才会真的把日志发出去。 -->
+    <appender name="SKYWALKING_LOG" class="org.apache.skywalking.apm.toolkit.log.logback.v1.x.log.GRPCLogClientAppender">
+        <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+            <layout class="org.apache.skywalking.apm.toolkit.log.logback.v1.x.mdc.TraceIdMDCPatternLogbackLayout">
+                <Pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [biz=%X{traceId:-}] %logger{50} - %msg%n</Pattern>
+            </layout>
+        </encoder>
     </appender>
 
     <!-- 错误日志文件 -->
@@ -72,6 +91,7 @@
             <appender-ref ref="CONSOLE"/>
             <appender-ref ref="FILE"/>
             <appender-ref ref="ERROR_FILE"/>
+            <appender-ref ref="SKYWALKING_LOG"/>
         </root>
     </springProfile>
 
@@ -82,6 +102,7 @@
             <appender-ref ref="FILE"/>
             <appender-ref ref="ERROR_FILE"/>
             <appender-ref ref="ASYNC_FEISHU"/>
+            <appender-ref ref="SKYWALKING_LOG"/>
         </root>
     </springProfile>
 
@@ -91,6 +112,7 @@
             <appender-ref ref="FILE"/>
             <appender-ref ref="ERROR_FILE"/>
             <appender-ref ref="ASYNC_FEISHU"/>
+            <appender-ref ref="SKYWALKING_LOG"/>
         </root>
     </springProfile>
 
@@ -100,6 +122,7 @@
             <appender-ref ref="CONSOLE"/>
             <appender-ref ref="FILE"/>
             <appender-ref ref="ERROR_FILE"/>
+            <appender-ref ref="SKYWALKING_LOG"/>
         </root>
     </springProfile>
 
