@@ -40,27 +40,28 @@ public class Page<T> extends com.baomidou.mybatisplus.extension.plugins.paginati
     }
 
     /***********************以下是为了解决序列化输出问题 ，并无实际作用 **************************/
+    /* 4.0：MyBatis-Plus 3.5.7 起，Page 的这几个 getter 去掉了 is/get 前缀，方法名改成了不带前缀的形式 */
     @Override
     @JSONField(serialize = false)
-    public boolean isOptimizeCountSql() {
+    public boolean optimizeCountSql() {
         return optimizeCountSql;
     }
 
     @Override
     @JSONField(serialize = false)
-    public List<OrderItem> getOrders() {
+    public List<OrderItem> orders() {
         return this.orders;
     }
 
     @Override
     @JSONField(serialize =  false)
-    public boolean isSearchCount() {
+    public boolean searchCount() {
         return this.searchCount;
     }
 
     @Override
     @JSONField(serialize = false)
-    public String getCountId() {
+    public String countId() {
         return this.countId;
     }
 

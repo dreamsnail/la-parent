@@ -7,7 +7,7 @@ import com.alibaba.fastjson2.JSONPObject;
 import com.alibaba.fastjson2.filter.Filter;
 import com.alibaba.fastjson2.filter.SimplePropertyPreFilter;
 import com.alibaba.fastjson2.support.config.FastJsonConfig;
-import com.alibaba.fastjson2.support.spring.http.converter.FastJsonHttpMessageConverter;
+import com.alibaba.fastjson2.support.spring6.http.converter.FastJsonHttpMessageConverter;
 import com.kylin.common.core.annotation.JSONSerialized;
 import com.kylin.common.core.beans.ResultBean;
 import org.apache.commons.lang3.SerializationUtils;
