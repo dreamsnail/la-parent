@@ -95,7 +95,7 @@
     </springProfile>
 
     <!-- 默认配置 -->
-    <springProfile name="!dev & !test & !prod">
+    <springProfile name="!dev &amp; !test &amp; !prod">
         <root level="INFO">
             <appender-ref ref="CONSOLE"/>
             <appender-ref ref="FILE"/>

@@ -340,6 +340,16 @@
                 <version>4.5.14</version>
             </dependency>
 
+            <!-- 4.0：easypoi-base 4.3.0 传递依赖了 slf4j-api 1.6.1（2011年的老版本），
+                 按 Maven 就近原则会覆盖掉 spring-boot-dependencies 管理的新版本，
+                 导致 Boot3 的 Logback 启动时报 "LoggerFactory is not a Logback LoggerContext"。
+                 这里显式声明版本，确保 dependencyManagement 优先级压过传递依赖。 -->
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-api</artifactId>
+                <version>2.0.13</version>
+            </dependency>
+
             <!-- Swagger -->
             <dependency>
                 <groupId>io.springfox</groupId>

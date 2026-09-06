@@ -1,7 +1,0 @@
-org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-  com.kylin.common.message.configure.MailAutoConfiguration,\
-  com.kylin.common.message.properties.AliyunSmsProperties,\
-  com.kylin.common.message.sender.impl.EmailMessageSender,\
-  com.kylin.common.message.sender.impl.SmsMessageSender,\
-  com.kylin.common.message.sender.impl.ALiYunSmsMessageSender
-

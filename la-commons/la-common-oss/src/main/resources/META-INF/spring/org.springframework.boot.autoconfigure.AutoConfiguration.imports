@@ -1,0 +1,8 @@
+com.kylin.common.oss.configure.OssConfig
+com.kylin.common.oss.handle.impl.LocalHandle
+com.kylin.common.oss.handle.impl.AliyunHandle
+com.kylin.common.oss.handle.impl.TencentHandle
+com.kylin.common.oss.handle.impl.HuaweiHandle
+com.kylin.common.oss.service.impl.OssServiceImpl
+com.kylin.common.oss.controller.OssController
+com.kylin.common.oss.strategy.impl.DatePathStrategy
