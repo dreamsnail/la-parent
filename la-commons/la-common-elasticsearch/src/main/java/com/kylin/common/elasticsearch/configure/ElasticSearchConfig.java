@@ -1,51 +1,36 @@
 package com.kylin.common.elasticsearch.configure;
 
-import org.apache.http.HttpHost;
-import org.apache.http.auth.AuthScope;
-import org.apache.http.auth.UsernamePasswordCredentials;
-import org.apache.http.client.CredentialsProvider;
-import org.apache.http.impl.client.BasicCredentialsProvider;
-import org.elasticsearch.client.RestClient;
-import org.elasticsearch.client.RestClientBuilder;
-import org.elasticsearch.client.RestHighLevelClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.data.elasticsearch.config.AbstractElasticsearchConfiguration;
-import org.springframework.data.elasticsearch.core.ElasticsearchRestTemplate;
+import org.springframework.data.elasticsearch.client.ClientConfiguration;
+import org.springframework.data.elasticsearch.client.elc.ElasticsearchConfiguration;
 
 /**
  * ElasticSearch 自动配置
+ * 4.0：Spring Data Elasticsearch 5.x（Boot3）移除了 RestHighLevelClient/AbstractElasticsearchConfiguration，
+ * 改用新的 Elastic Java API Client，通过继承 client.elc.ElasticsearchConfiguration 并只声明连接信息，
+ * ElasticsearchClient/ElasticsearchTemplate 等 bean 由父类自动装配，不需要再手动 new。
  *
  * @author wuhao
  * @version 1.0 - 2021-03-10
  */
 @Configuration
 @EnableConfigurationProperties(ElasticSearchProperties.class)
-public class ElasticSearchConfig extends AbstractElasticsearchConfiguration {
+public class ElasticSearchConfig extends ElasticsearchConfiguration {
 
     @Autowired
     private ElasticSearchProperties elasticSearchProperties;
 
     @Override
-    @Bean
-    public RestHighLevelClient elasticsearchClient() {
-
-        HttpHost host=new HttpHost(elasticSearchProperties.getHost(), elasticSearchProperties.getPort(), HttpHost.DEFAULT_SCHEME_NAME);
-        RestClientBuilder builder= RestClient.builder(host);
-        // 如果需要验证，需要添加用户名和密码
-        if(elasticSearchProperties.isAuth()) {
-            CredentialsProvider credentialsProvider = new BasicCredentialsProvider();
-            credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(elasticSearchProperties.getUsername(), elasticSearchProperties.getPassword()));
-            builder.setHttpClientConfigCallback(f -> f.setDefaultCredentialsProvider(credentialsProvider));
+    public ClientConfiguration clientConfiguration() {
+        String endpoint = elasticSearchProperties.getHost() + ":" + elasticSearchProperties.getPort();
+        ClientConfiguration.MaybeSecureClientConfigurationBuilder builder =
+                ClientConfiguration.builder().connectedTo(endpoint);
+        if (elasticSearchProperties.isAuth()) {
+            return builder.withBasicAuth(elasticSearchProperties.getUsername(), elasticSearchProperties.getPassword()).build();
         }
-        return new RestHighLevelClient( builder);
-    }
-
-    @Bean
-    public ElasticsearchRestTemplate restTemplate() throws Exception {
-        return new ElasticsearchRestTemplate(elasticsearchClient());
+        return builder.build();
     }
 
 }

@@ -4,7 +4,7 @@ import com.kylin.common.log.util.TraceUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 /**
  * 链路追踪ID配置类
