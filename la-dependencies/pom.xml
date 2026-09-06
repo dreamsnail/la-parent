@@ -528,6 +528,24 @@
                 <version>${la.version}</version>
             </dependency>
 
+            <!-- Flyway 数据库迁移：版本号跟 spring-boot-dependencies:3.2.5 管理的一致
+                 （9.22.3，已验证兼容 MySQL 8），这里显式声明只是跟随本文件"每个依赖都
+                 显式列出版本"的既有风格，并不是要覆盖 BOM。
+                 la-module-system/la-module-cms 各自把迁移脚本放进自己的
+                 src/main/resources/db/migration/，不依赖这两个 jar 本身——
+                 只有真正需要在启动时执行迁移的宿主应用（比如 la4-smoke-test）
+                 才需要显式引入这两个依赖。 -->
+            <dependency>
+                <groupId>org.flywaydb</groupId>
+                <artifactId>flyway-core</artifactId>
+                <version>9.22.3</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flywaydb</groupId>
+                <artifactId>flyway-mysql</artifactId>
+                <version>9.22.3</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 
