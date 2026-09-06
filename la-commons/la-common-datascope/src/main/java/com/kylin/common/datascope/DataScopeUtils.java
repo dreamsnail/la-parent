@@ -2,7 +2,7 @@ package com.kylin.common.datascope;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.kylin.common.core.security.SecurityUtils;
-import com.kylin.common.core.security.domin.LoginUser;
+import com.kylin.common.core.security.domain.LoginUser;
 import com.kylin.common.core.util.SpringUtils;
 import com.kylin.common.datascope.service.DataScopeService;
 import com.kylin.common.datascope.service.Role;

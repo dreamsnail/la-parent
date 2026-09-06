@@ -15,7 +15,7 @@ public class SaTokenProperties {
 
     /**
      * 额外排除登录校验的路径，叠加到默认排除路径之上
-     * 默认排除路径：/, /code, /auth/login, /oss/**, /error, /favicon.ico, /user/**
+     * 默认排除路径：/, /code, /auth/login, /oss/**, /error, /favicon.ico
      */
     private List<String> excludePathPatterns = new ArrayList<>();
 }

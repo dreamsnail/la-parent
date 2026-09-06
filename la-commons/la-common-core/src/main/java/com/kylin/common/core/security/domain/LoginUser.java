@@ -1,4 +1,4 @@
-package com.kylin.common.core.security.domin;
+package com.kylin.common.core.security.domain;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

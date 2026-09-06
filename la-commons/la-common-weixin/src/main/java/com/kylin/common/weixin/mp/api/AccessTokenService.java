@@ -9,7 +9,7 @@ import com.kylin.common.weixin.common.util.WxRequest;
  * @author wuhao
  * @version 1.0 - 2019-03-04
  */
-public class AccessTokeService {
+public class AccessTokenService {
 
     /**
      * 获取接口的鉴权token

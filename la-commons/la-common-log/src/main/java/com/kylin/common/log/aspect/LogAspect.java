@@ -8,7 +8,7 @@ import com.kylin.common.log.service.AsyncLogService;
 import com.kylin.common.log.util.LogUtils;
 import com.kylin.common.log.util.TraceUtils;
 import com.kylin.common.core.security.SecurityUtils;
-import com.kylin.common.core.security.domin.LoginUser;
+import com.kylin.common.core.security.domain.LoginUser;
 import org.apache.commons.lang3.StringUtils;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.Signature;

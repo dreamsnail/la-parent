@@ -1,4 +1,4 @@
-com.kylin.common.weixin.common.exception.WexinExceptionHandlerAdvice
+com.kylin.common.weixin.common.exception.WeixinExceptionHandlerAdvice
 com.kylin.common.weixin.common.config.WechatConfig
 com.kylin.common.weixin.qy.service.QyAccessTokenService
 com.kylin.common.weixin.miniapp.service.MiniAppAccessTokenService

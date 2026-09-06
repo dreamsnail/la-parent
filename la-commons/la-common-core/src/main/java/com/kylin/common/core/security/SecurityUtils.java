@@ -3,7 +3,7 @@ package com.kylin.common.core.security;
 import cn.dev33.satoken.secure.SaSecureUtil;
 import cn.dev33.satoken.stp.StpUtil;
 import com.alibaba.fastjson2.JSON;
-import com.kylin.common.core.security.domin.LoginUser;
+import com.kylin.common.core.security.domain.LoginUser;
 import org.apache.commons.lang3.StringUtils;
 
 import java.security.SecureRandom;

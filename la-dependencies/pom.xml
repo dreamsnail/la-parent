@@ -486,13 +486,6 @@
                 <version>${la.version}</version>
             </dependency>
 
-            <!-- 工具集 -->
-            <dependency>
-                <groupId>com.kylin</groupId>
-                <artifactId>la-common-utils</artifactId>
-                <version>${la.version}</version>
-            </dependency>
-
             <!-- 系统接口 -->
             <!--            <dependency>-->
             <!--                <groupId>com.kylin</groupId>-->
@@ -532,13 +525,6 @@
             <dependency>
                 <groupId>com.kylin</groupId>
                 <artifactId>la-common-poi</artifactId>
-                <version>${la.version}</version>
-            </dependency>
-
-            <!-- saas模块 -->
-            <dependency>
-                <groupId>com.kylin</groupId>
-                <artifactId>la-common-saas</artifactId>
                 <version>${la.version}</version>
             </dependency>
 

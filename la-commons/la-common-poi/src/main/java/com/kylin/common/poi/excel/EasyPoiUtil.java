@@ -31,9 +31,9 @@ import java.util.NoSuchElementException;
  * @author: gonghe
  * @create: 2021-03-08 14:27
  */
-public class EasyExcelUtil {
+public class EasyPoiUtil {
 
-    private EasyExcelUtil() {
+    private EasyPoiUtil() {
     }
 
 

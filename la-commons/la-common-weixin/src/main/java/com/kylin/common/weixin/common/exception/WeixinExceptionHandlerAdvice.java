@@ -17,7 +17,7 @@ import java.io.Serializable;
 @RestControllerAdvice
 //需要比la-common-core中的拦截要优先拦截
 @Order(-1)
-public class WexinExceptionHandlerAdvice {
+public class WeixinExceptionHandlerAdvice {
 
 	/**
 	 * 微信接口异常处理
