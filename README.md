@@ -523,7 +523,7 @@ public class ThingController {
 | 请求头名 | `token` |
 | 前缀 | `Bearer `（注意有空格） |
 | token 风格 / 有效期 | `random-64` / 30 天 |
-| 默认放行路径 | `/`、`/code`、`/auth/login`、`/oss/**`、`/error`、`/favicon.ico` |
+| 默认放行路径 | `/`、`/code`、`/auth/login`、`/error`、`/favicon.ico`（4.0 移除了 `/oss/**`，见 §9.2） |
 | 追加放行路径 | `la.security.interceptor.exclude-path-patterns` |
 
 - 权限注解：`@SaCheckPermission("module:entity:action")`
@@ -680,6 +680,9 @@ la:
 - **`sqlFilter` 注入**：`DataEntity.sqlFilter` 会被拼进 WHERE，且能被请求参数绑定，
   是一个登录后的 SQL 注入入口；4.0 加了全局 `@InitBinder` + `@JSONField(deserialize=false)`
   挡住外部赋值，服务端代码仍可用（⚠️ 3.x 同样存在，见待改造清单 S8）
+- **文件上传匿名可调用**：框架默认免登录路径里的 `/oss/**` 让 CMS 的上传接口和对象存储
+  直传凭证接口对所有人开放；4.0 移除了这条默认值、两个接口加 `@SaCheckLogin`，
+  并给直传凭证的大小/有效期加了服务端上限（见 §9.3 破坏性变更）
 
 ### 9.3 行为变更（升级时要改代码的）
 
@@ -692,6 +695,14 @@ la:
 - **`la-common-saas`（多租户）和 `la-common-utils` 模块已删除**。需要多租户要自己实现；
   需要字符串/日期工具类直接用 `org.apache.commons.lang3`（框架内部本来也是这么用的）。
 - **`la-common-oss` 移除了 `QINIU`/`JDCLOUD`** 两个从来没有实现类的枚举值。
+- **默认免登录路径移除了 `/oss/**`** ⚠️ —— 这是一条会影响线上行为的破坏性变更。
+  它原本是 3.x 时代 `la-common-oss` 自带 `OssController` 的遗留（那个 Controller 已删除），
+  但 `la-cms` 的 `UploadController` 恰好挂在 `/oss` 下，导致**所有下游项目的文件上传接口和
+  对象存储直传凭证接口都是匿名可调用的**。现在框架默认列表只保留框架自身必须公开的路径。
+  如果你的项目确实需要某个 `/oss/**` 接口对外公开，自己加到
+  `la.security.interceptor.exclude-path-patterns` 里（并评估清楚风险）。
+- **直传凭证的 `maxFileSize`/`expireTime` 会被服务端收敛到上限**（100MB / 2 小时）。
+  原来这两个参数由客户端传入、一路透传到签名生成，没有任何上限。
 
 ### 9.4 新增能力
 
