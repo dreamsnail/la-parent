@@ -381,8 +381,9 @@ com.kylin:la-parent (4.0.0-SNAPSHOT)              ← 父 POM，所有项目的 
     ├── la-common-weixin          公众号/小程序/企业微信/微信支付
     ├── la-common-elasticsearch   ES 客户端封装
     ├── la-common-kafka           Kafka 依赖管理壳
-    ├── la-common-mongodb         MongoDB 依赖管理壳
-    └── la-common-swagger         ⚠️ 4.0 中已从构建中排除，见 §10
+    └── la-common-mongodb         MongoDB 依赖管理壳
+
+（4.0 已删除 la-common-swagger 模块，接口文档改用 smart-doc，见 §7.10）
 
 com.kylin:la-system (4.0.0-SNAPSHOT)   ← 依赖 la-parent
 com.kylin:la-cms    (4.0.0-SNAPSHOT)   ← 依赖 la-parent
@@ -586,6 +587,38 @@ DataScopeUtils.apply(entity.getQueryWrapper(), "dept_id", "create_by");
 | 短信/邮件 | `MessageSender`（`la-common-message`） |
 | 微信生态 | `la-common-weixin`：`mp`/`miniapp`/`qy`/`pay` |
 
+### 7.10 接口文档（smart-doc）
+
+4.0 用 **smart-doc** 生成接口文档：**编译期分析 Controller 源码 + 标准 Javadoc**，
+业务代码不需要写任何 `@Api`/`@ApiOperation`/`@Schema` 注解，也不在运行时暴露文档端点。
+
+已经接好的模块（`la-system`、`la-cms`）直接在模块目录下执行：
+
+```bash
+mvn smart-doc:html      # 生成可调试的 HTML 页面 → target/smart-doc/（含 debug-all.html）
+mvn smart-doc:openapi   # 生成 OpenAPI 3.0 → target/smart-doc/openapi.json，可喂给 knife4j/swagger-ui
+```
+
+**自己的模块要接文档**，两步：
+
+1. 在模块的 `pom.xml` 里声明插件（版本和默认配置已经在 la-parent 的 `pluginManagement` 里）：
+   ```xml
+   <plugin>
+       <groupId>com.ly.smart-doc</groupId>
+       <artifactId>smart-doc-maven-plugin</artifactId>
+   </plugin>
+   ```
+2. 在模块根目录放一个 `smart-doc.json`（照抄 `la-system/smart-doc.json`），
+   把 `packageFilters` 改成你自己的 controller 包。
+
+**文档质量取决于 Javadoc**：Controller 方法的第一行 Javadoc 是接口名，实体字段的 Javadoc
+是字段说明，`@NotBlank`/`@Size` 等校验注解会自动转成"是否必填/长度限制"。所以
+**"Controller 方法和 DTO 字段必须写规范中文 Javadoc"** 是 4.0 的编码约定，建议接 CI 校验。
+
+> 框架基类（`DataEntity`/`ResultBean` 等）的字段说明来自 la-common-* 的 **sources jar**，
+> la 框架各模块已经通过 `maven-source-plugin` 发布 sources jar，下游不用管。
+> 服务端专用字段（`sqlFilter`/`queryWrapper`）用 `@JSONField` + 绑定拦截挡住了，不会出现在文档里。
+
 ---
 
 ## 8. 配置项速查（`la.*`）
@@ -644,6 +677,9 @@ la:
 - **万能密码**：3.2.x 独有的 `la.system.supperPassword` 后门，4.0 代码基线里本就不存在
 - **CMS 权限注解**：3.x 里管理端 Controller 的 `@SaCheckPermission` 几乎全被注释掉了，4.0 全部补齐
 - **收藏接口越权**：`FavoriteController` 无权限注解 + 前端传 `userId` 的 IDOR，已修
+- **`sqlFilter` 注入**：`DataEntity.sqlFilter` 会被拼进 WHERE，且能被请求参数绑定，
+  是一个登录后的 SQL 注入入口；4.0 加了全局 `@InitBinder` + `@JSONField(deserialize=false)`
+  挡住外部赋值，服务端代码仍可用（⚠️ 3.x 同样存在，见待改造清单 S8）
 
 ### 9.3 行为变更（升级时要改代码的）
 
@@ -666,6 +702,8 @@ la:
   `/trace/{traceId}/logs`（权限码 `system:logsearch:list`），走 SkyWalking OAP 的 GraphQL
 - **单元测试**：核心基类（`DataEntity`/`TreeServiceImpl`）和鉴权路径
   （`SecurityUtils` 密码哈希、`DataScopeUtils`）有了测试覆盖，`mvn test` 可以真正跑起来
+- **接口文档（smart-doc）**：编译期分析 Javadoc 生成 OpenAPI 3.0 + 可调试 HTML，
+  替代不兼容 jakarta 的 Springfox，业务代码零注解、运行时不暴露文档端点（§7.10）
 
 > 💡 接 SkyWalking 时有个坑值得先知道：**OAP 把 GraphQL 里的 Duration 字符串按 UTC 解释**。
 > 用 `ZoneId.systemDefault()` 格式化时间范围，在 CST 下会整体偏移 8 小时，
@@ -677,23 +715,13 @@ la:
 
 这些是 4.0 当前的真实状态，**在设计阶段就应该知道并主动决策**，不是"顺手就能改的小问题"。
 
-### 10.1 接口文档暂时缺失（原 R1）
-
-`la-common-swagger` 基于 Springfox，而 **Springfox 不支持 `jakarta.*`/Spring 6**，
-4.0 里这个模块已经从构建中注释掉了（`la-commons/pom.xml`）。
-
-原计划用 **smart-doc**（编译期分析 Javadoc 生成 OpenAPI 3.0，业务代码不用加注解）替代，
-**但这个替换还没有落地**。也就是说 **4.0 目前没有任何自动生成的接口文档**。
-
-需要接口文档的项目，短期只能自己接 springdoc-openapi 或 knife4j。
-
-### 10.2 首个管理员账号需要手工初始化
+### 10.1 首个管理员账号需要手工初始化
 
 见 §4.6。Flyway 基线不带种子数据是刻意设计（避免把某个项目的部门/角色/演示账号
 固化成所有项目的默认值，尤其避免分发已知弱密码的演示账号），
 但"全新项目怎么拿到第一个可登录账号"还没有自动化方案。
 
-### 10.3 前端 phantom dependency
+### 10.2 前端 phantom dependency
 
 `la-admin-ui` 有 5 个包被源码 import 但没在 `package.json` 里声明：
 `@iconify/utils`、`@unocss/core`、`@wangeditor/editor`、`@vue/runtime-core`、`axios`。
@@ -705,7 +733,7 @@ la:
 其中 `@wangeditor/editor` 需要先做版本决策：项目 `dependencies` 里装的是旧的
 `wangeditor@4.7.15`，但代码 import 的是 v5 的 `@wangeditor/editor`。
 
-### 10.4 其他遗留
+### 10.3 其他遗留
 
 - **ES 索引生命周期管理未做**：SkyWalking 的 ES 索引目前没有按天/周滚动 + 自动过期策略，
   长期运行需要评估存储容量并自己配 ILM。
