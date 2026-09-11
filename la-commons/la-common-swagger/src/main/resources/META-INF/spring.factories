@@ -1,3 +1,0 @@
-org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-  com.kylin.common.swagger.config.SwaggerAutoConfiguration,\
-  com.kylin.common.swagger.config.SwaggerWebConfiguration

@@ -19,8 +19,6 @@
         <module>la-common-elasticsearch</module>
         <module>la-common-kafka</module>
         <module>la-common-mongodb</module>
-        <!-- 4.0：Springfox 不支持 jakarta/Spring6，此模块暂时排除在构建外，等 R1（smart-doc 替换方案）落地后再启用 -->
-<!--        <module>la-common-swagger</module>-->
         <module>la-common-message</module>
 
         <!-- 依赖api-->
@@ -50,6 +48,10 @@
                     <target>${java.version}</target>
                     <encoding>${project.build.sourceEncoding}</encoding>
                 </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
             </plugin>
         </plugins>
     </build>

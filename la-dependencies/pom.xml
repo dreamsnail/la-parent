@@ -43,8 +43,6 @@
         <common-pool.version>2.11.1</common-pool.version>
         <velocity.version>1.7</velocity.version>
 
-        <swagger.fox.version>3.0.0</swagger.fox.version>
-        <swagger.core.version>1.6.2</swagger.core.version>
         <kaptcha.version>2.3.2</kaptcha.version>
         <!-- 4.0：Phase 4（R3）SkyWalking 链路追踪，agent 工具包版本要跟实际部署的 Java Agent
              版本一致。这里锁定 9.6.0——9.7.0 是发布时的最新版，但 Maven Central 上
@@ -146,18 +144,6 @@
                 <version>${dynamic-datasource.version}</version>
             </dependency>
 
-
-            <!-- Swagger 依赖配置 -->
-            <dependency>
-                <groupId>io.swagger</groupId>
-                <artifactId>swagger-models</artifactId>
-                <version>${swagger.core.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.swagger</groupId>
-                <artifactId>swagger-annotations</artifactId>
-                <version>${swagger.core.version}</version>
-            </dependency>
 
             <!-- 验证码 -->
             <dependency>
@@ -355,18 +341,6 @@
                 <version>2.0.13</version>
             </dependency>
 
-            <!-- Swagger -->
-            <dependency>
-                <groupId>io.springfox</groupId>
-                <artifactId>springfox-swagger-ui</artifactId>
-                <version>${swagger.fox.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.springfox</groupId>
-                <artifactId>springfox-swagger2</artifactId>
-                <version>${swagger.fox.version}</version>
-            </dependency>
-
             <!-- File MimeType ContentType -->
             <dependency>
                 <groupId>net.sf.jmimemagic</groupId>
@@ -438,13 +412,6 @@
             <dependency>
                 <groupId>com.kylin</groupId>
                 <artifactId>la-common-core</artifactId>
-                <version>${la.version}</version>
-            </dependency>
-
-            <!-- 接口文档模块 -->
-            <dependency>
-                <groupId>com.kylin</groupId>
-                <artifactId>la-common-swagger</artifactId>
                 <version>${la.version}</version>
             </dependency>
 

@@ -3,8 +3,6 @@ package com.kylin.common.core.beans;
 
 import com.alibaba.fastjson2.annotation.JSONField;
 import com.kylin.common.core.annotation.JSONSerialized;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -17,41 +15,46 @@ import java.util.HashMap;
  * @version 1.0 - 2019-02-11
  */
 @Data
-@ApiModel(description="返回对象", value = "返回对象")
 public class ResultBean<T> implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     /**
-     * 接口返回码, 0表示成功, 其他看对应的定义
+     * 返回码，0 表示成功，其他值见 GlobalResultCode 或各模块自定义的 ResultCode
+     *
+     * @mock 0
      */
     @JSONField(ordinal = 1)
-    @ApiModelProperty(value = "返回码", example="0")
     private int code = GlobalResultCode.SUCCESS.getCode();
 
     /**
-     * 返回的信息(主要出错的时候使用)
+     * 返回信息，出错时为错误原因
+     *
+     * @mock 成功
      */
     @JSONField(ordinal = 2)
-    @ApiModelProperty(value = "返回信息")
     private String msg = GlobalResultCode.SUCCESS.getMsg();
 
     /**
-     * 返回的数据
+     * 返回数据
      */
     @JSONField(ordinal = 3)
-    @ApiModelProperty(value = "返回数据对象")
     private T data;
 
     /**
-     * 序列化对象
+     * 序列化字段过滤配置，框架内部使用
+     *
+     * @ignore
      */
     @JSONField( serialize = false)
-    @ApiModelProperty(hidden = true)
     private transient JSONSerialized[] jsonSerialized;
 
+    /**
+     * 临时附加字段，框架内部使用
+     *
+     * @ignore
+     */
     @JSONField(serialize = false)
-    @ApiModelProperty(hidden = true)
     private transient HashMap<String, Object> resultMap = new HashMap<>();
 
 

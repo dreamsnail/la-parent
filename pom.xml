@@ -20,6 +20,9 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>17</java.version>
 
+        <smart-doc.version>3.1.2</smart-doc.version>
+        <maven-source-plugin.version>3.3.1</maven-source-plugin.version>
+
         <docker.image.prefix>la</docker.image.prefix>
     </properties>
 
@@ -70,6 +73,44 @@
 
 
     <build>
+        <pluginManagement>
+            <plugins>
+                <!-- 接口文档：编译期分析 Controller 源码和 Javadoc 生成，业务代码不需要写任何文档注解。
+                     下游只需声明插件（groupId + artifactId），配置文件放在模块根目录的 smart-doc.json。
+                     常用命令：mvn smart-doc:html（静态 HTML 调试页）、mvn smart-doc:openapi（OpenAPI 3.0 json）。 -->
+                <plugin>
+                    <groupId>com.ly.smart-doc</groupId>
+                    <artifactId>smart-doc-maven-plugin</artifactId>
+                    <version>${smart-doc.version}</version>
+                    <configuration>
+                        <configFile>${project.basedir}/smart-doc.json</configFile>
+                        <projectName>${project.artifactId}</projectName>
+                        <!-- 加载 la 框架各模块的 sources jar：DataEntity/ResultBean 等基类的字段注释、
+                             以及下游聚合时 la-system/la-cms 的 Controller，都要靠源码才能解析 -->
+                        <includes>
+                            <include>com.kylin:.*</include>
+                        </includes>
+                    </configuration>
+                </plugin>
+
+                <!-- la 框架自身的模块都要同时发布 sources jar，否则下游用 smart-doc 生成文档时
+                     读不到框架类的 Javadoc。只在 la-* 仓库里显式启用，不影响下游应用。 -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-source-plugin</artifactId>
+                    <version>${maven-source-plugin.version}</version>
+                    <executions>
+                        <execution>
+                            <id>attach-sources</id>
+                            <goals>
+                                <goal>jar-no-fork</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
