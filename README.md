@@ -429,6 +429,21 @@ public interface ThingMapper extends DataMapper<Thing> {
 基础 CRUD 由 MyBatis-Plus 提供，只有多表 join / 复杂 SQL 才需要写
 `resources/mapper/**/ThingMapper.xml`。
 
+> ### ⚠️ 不要在 XML 里覆盖 `selectPage`
+>
+> MyBatis-Plus **3.5.4 起 `BaseMapper.selectPage` 是 default 方法**（内部直接调 `selectList`），
+> 不再是可被 XML 覆盖的 MappedStatement。写了 `<select id="selectPage">` **不会报错也不会告警，
+> 只是静默不生效**——查询会退化成 MP 自动生成的单表查询（没有联表、没有表别名），
+> 如果调用方还在往 `QueryWrapper` 里拼 `t1.xxx` 这类带别名的条件，就会直接
+> `Unknown column 't1.xxx' in 'where clause'`。
+>
+> 4.0 升级 MP 的时候就因为这个，用户列表和文章列表静默坏了一段时间（已修复）。
+>
+> **需要联表分页时**：在 Mapper 上声明一个**独立方法** + 对应 XML，或者在 Service 层查完之后
+> 按 ID 批量回填展示字段（参考 `ArticleService.listPage` 回填 `categoryName` 的写法）。
+>
+> 另外注意：**自定义 XML 语句里 MP 不会自动追加逻辑删除条件**，得自己在 SQL 里处理。
+
 ```java
 // 3. Service —— 注意：没有独立接口层，直接一个具体类继承 DataServiceImpl
 @Service
@@ -703,6 +718,10 @@ la:
   `la.security.interceptor.exclude-path-patterns` 里（并评估清楚风险）。
 - **直传凭证的 `maxFileSize`/`expireTime` 会被服务端收敛到上限**（100MB / 2 小时）。
   原来这两个参数由客户端传入、一路透传到签名生成，没有任何上限。
+- **XML 里覆盖 `selectPage` 不再生效**（MP 3.5.4+ 改成了 default 方法）。
+  框架内原有的 4 处覆盖已全部删除，用户列表/文章列表改走 MP 自动生成的单表查询
+  （逻辑删除因此才真正生效），文章的分类名改由 Service 层批量回填。
+  从 3.x 迁移过来的代码如果有这类覆盖，需要照 §6 的提示改写。
 
 ### 9.4 新增能力
 
