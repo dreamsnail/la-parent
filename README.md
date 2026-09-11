@@ -233,52 +233,68 @@ mybatis-plus:
 "`sys_menu` 表里所有非空 `perms` 的并集" —— 注意**不是通配符**。所以空的 `sys_menu`
 意味着管理员也没有任何权限，所有 `@SaCheckPermission` 接口都会 403。
 
-因此首次初始化要做两件事：插入 id=1 的用户 + 插入最基本的菜单。
+因此首次初始化要做三件事：插入根部门 + 插入 id=1 的用户 + 插入最小菜单集。
+最小菜单集里**必须包含"菜单管理"及其按钮权限**——否则管理员登录后连菜单管理都打不开，
+也就没法在后台把其余菜单建出来。
+
+> ✅ 本节的脚本和 SQL 已在一个全新的空库上完整走通验证过（Flyway 建表 → 执行初始化 SQL →
+> 登录 → 访问菜单管理 → 在后台新增子菜单），MySQL 为默认的严格模式（`STRICT_TRANS_TABLES`）。
 
 **第一步，生成密码哈希。** 4.0 的密码格式是 `{16字节随机盐的hex}$${sha256(sha256(密码)+sha256(盐))}`。
 下面这个脚本产出的值和框架 `SecurityUtils.encryptPassword()` 完全一致（已实测对拍验证）：
 
 ```bash
+#!/usr/bin/env bash
 # 用法：./gen-password.sh '你的密码'
-PWD="$1"
+set -euo pipefail
+PASS="$1"
 SALT=$(openssl rand -hex 16)
-H_PWD=$(printf '%s' "$PWD"  | shasum -a 256 | cut -d' ' -f1)
+H_PASS=$(printf '%s' "$PASS" | shasum -a 256 | cut -d' ' -f1)
 H_SALT=$(printf '%s' "$SALT" | shasum -a 256 | cut -d' ' -f1)
-HASH=$(printf '%s%s' "$H_PWD" "$H_SALT" | shasum -a 256 | cut -d' ' -f1)
+HASH=$(printf '%s%s' "$H_PASS" "$H_SALT" | shasum -a 256 | cut -d' ' -f1)
 printf '%s$$%s\n' "$SALT" "$HASH"
 ```
 
-> 每次执行盐都不同，所以输出也不同，这是正常的。
+> 每次执行盐都不同，所以输出也不同，这是正常的。Linux 上没有 `shasum` 的话换成 `sha256sum`。
 > **不要在任何仓库、文档或默认种子数据里写死一个密码哈希**——那等于给所有新项目装一个公开的后门账号。
 
 **第二步，执行初始化 SQL**（把 `<上一步的输出>` 替换掉）：
 
 ```sql
--- 部门（可选，但 dept_id 建议有值，数据权限会用到）
-INSERT INTO sys_dept (id, parent_id, dept_name, tree_sort, status, delete_flag)
-VALUES (1, 0, '总公司', 1, '0', 1);
+-- 根部门。树形表的根节点必须手工填好 parent_ids / tree_labels / tree_sorts，
+-- 格式与 TreeServiceImpl 自动生成的一致；否则之后在后台给它挂子节点时，
+-- Java 字符串拼接会产出 "null1,"、"null/总公司/研发部" 这样的脏数据。
+-- sys_dept 的 create_by / update_by 是 NOT NULL 且无默认值，必须给值。
+INSERT INTO sys_dept (id, dept_id, parent_id, parent_ids, dept_name, tree_labels, tree_sort, tree_sorts,
+                      status, create_by, create_time, update_by, update_time, delete_flag)
+VALUES (1, 1, 0, '0,', '总公司', '/总公司', 1, '00001,', '0', 1, NOW(), 1, NOW(), 1);
 
 -- 超级管理员：id 必须是 1
-INSERT INTO sys_user (id, dept_id, user_name, password, nick_name, user_type, status, delete_flag)
-VALUES (1, 1, 'admin', '<上一步的输出>', '超级管理员', '00', '0', 1);
+INSERT INTO sys_user (id, dept_id, user_name, password, nick_name, user_type, status,
+                      create_by, create_time, update_by, update_time, delete_flag)
+VALUES (1, 1, 'admin', '<上一步的输出>', '超级管理员', '00', '0', 1, NOW(), 1, NOW(), 1);
 
--- 首页菜单：前端动态路由模式下这条是必需的，缺了登录后会 404
-INSERT INTO sys_menu (id, menu_name, parent_id, tree_sort, route_path, route_name, component,
-                      menu_type, status, icon, delete_flag)
-VALUES (1, '首页', 0, 1, '/home', 'home', 'layout.base$view.home', '2', '0', 'mdi:monitor-dashboard', 1);
-
--- 目录：系统管理 / 内容管理（引了 la-cms 才需要第二条）
-INSERT INTO sys_menu (id, menu_name, parent_id, tree_sort, route_path, route_name, component,
-                      menu_type, status, icon, delete_flag)
-VALUES (100, '系统管理', 0, 2, '/system', 'system', 'layout.base', '1', '0', 'mdi:cog', 1),
-       (200, '内容管理', 0, 3, '/cms',    'cms',    'layout.base', '1', '0', 'mdi:format-size', 1);
+-- 最小菜单集：首页（前端动态路由模式下必需，缺了登录后 404）+ 系统管理目录 + 菜单管理及其按钮权限
+INSERT INTO sys_menu (id, menu_name, parent_id, parent_ids, tree_labels, tree_sort, tree_sorts,
+                      route_path, route_name, component, menu_type, perms, icon, status,
+                      create_by, create_time, update_by, update_time, delete_flag)
+VALUES
+  (1,    '首页',     0,   '0,',         '/首页',                     1, '00001,',             '/home',        'home',        'layout.base$view.home', '2', NULL,                 'mdi:monitor-dashboard',  '0', 1, NOW(), 1, NOW(), 1),
+  (100,  '系统管理', 0,   '0,',         '/系统管理',                 2, '00002,',             '/system',      'system',      'layout.base',           '1', NULL,                 'mdi:cog',                '0', 1, NOW(), 1, NOW(), 1),
+  (101,  '菜单管理', 100, '0,100,',     '/系统管理/菜单管理',        1, '00002,00001,',       '/system/menu', 'system_menu', 'view.system_menu',      '2', 'system:menu:list',   'material-symbols:route', '0', 1, NOW(), 1, NOW(), 1),
+  (1001, '菜单查询', 101, '0,100,101,', '/系统管理/菜单管理/菜单查询', 1, '00002,00001,00001,', NULL, NULL, NULL, '3', 'system:menu:query',  NULL, '0', 1, NOW(), 1, NOW(), 1),
+  (1002, '菜单新增', 101, '0,100,101,', '/系统管理/菜单管理/菜单新增', 2, '00002,00001,00002,', NULL, NULL, NULL, '3', 'system:menu:add',    NULL, '0', 1, NOW(), 1, NOW(), 1),
+  (1003, '菜单修改', 101, '0,100,101,', '/系统管理/菜单管理/菜单修改', 3, '00002,00001,00003,', NULL, NULL, NULL, '3', 'system:menu:edit',   NULL, '0', 1, NOW(), 1, NOW(), 1),
+  (1004, '菜单删除', 101, '0,100,101,', '/系统管理/菜单管理/菜单删除', 4, '00002,00001,00004,', NULL, NULL, NULL, '3', 'system:menu:remove', NULL, '0', 1, NOW(), 1, NOW(), 1);
 ```
 
 `sys_menu` 关键字段语义：`menu_type` `1`=目录 `2`=菜单(路由) `3`=按钮(权限点)；
 `status` `0`=正常 `1`=停用；`delete_flag` `1`=正常 `-1`=已删除；
-`component` 用 `layout.base$view.xxx` 表示"一级路由 + 视图"，纯目录用 `layout.base`。
+`component` 用 `layout.base$view.xxx` 表示"一级路由 + 视图"，纯目录用 `layout.base`，
+二级页面用 `view.xxx`（名字对应前端 `src/views` 下的目录，如 `view.system_user`）。
 
-剩下的菜单/权限点建议**登录后在后台"菜单管理"界面里维护**，而不是继续堆 SQL。
+剩下的菜单/权限点**登录后在后台"菜单管理"界面里维护**，不要继续堆 SQL——
+后台新增会自动维护树字段。在补上之前，其余模块的接口对管理员也是 403（比如 `/user/list`），这是正常的。
 
 > 📌 **这一步目前是手工的。** "全新 4.0 项目怎么拿到第一个管理员"还没有做成自动化
 > （候选方案：首次启动向导、或一条可选的种子迁移让运维填密码后执行）。见 [§10](#10-已知限制与未完成项)。
@@ -289,19 +305,49 @@ VALUES (100, '系统管理', 0, 2, '/system', 'system', 'layout.base', '1', '0',
 mvn spring-boot:run
 ```
 
-登录接口冒烟验证：
+登录接口**强制校验图形验证码**，用 curl 冒烟有两种方式：
+
+**方式 A（推荐，本地/测试环境）：临时打开验证码测试旁路**（`prod` profile 下无论怎么配都不生效）：
+
+```yaml
+la:
+  captcha:
+    test-bypass-enabled: true
+    test-bypass-code: "local-smoke"
+    test-bypass-expire-at: 2026-12-31T23:59:59   # 建议设上，防止忘记关
+```
 
 ```bash
 curl -X POST http://localhost:8080/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"grantType":"password","username":"admin","password":"你的密码","code":"","uuid":""}'
+  -d '{"grant_type":"password","username":"admin","password":"你的密码","code":"local-smoke","uuid":"x"}'
 ```
 
-返回 `{"code":0,...}` 且 data 里有 token 即为成功。后续请求带上：
+**方式 B：走真实验证码**——先 `GET /code` 拿到 `{"img":"<base64图片>","uuid":"..."}`，
+把图片解码看清验证码后，登录时带上 `code` 和同一个 `uuid`（验证码 2 分钟过期）。
+
+注意几个参数名（容易写错）：
+
+| 字段 | 说明 |
+|---|---|
+| `grant_type` | **下划线**，不是 `grantType`；密码登录填 `password` |
+| `username` / `password` | 明文密码 |
+| `code` / `uuid` | 验证码和 `/code` 返回的 uuid |
+| `user` | 可选，传 `"true"` 时响应里额外带上用户信息 |
+
+成功响应：
+
+```json
+{"code":0,"msg":"成功","data":{"access_token":"<64位token>","expires_time":"2592000"}}
+```
+
+后续请求带上请求头（注意名字是 `token`，不是 `Authorization`）：
 
 ```
-token: Bearer <上一步拿到的 token>
+token: Bearer <access_token>
 ```
+
+可以用 `GET /menu/getRouters` 验证：返回的路由应该只有 `home` 和 `system → system_menu`。
 
 ### 4.8 接前端 `la-admin-ui`
 
