@@ -25,9 +25,19 @@ import java.util.List;
 @EnableConfigurationProperties(SaTokenProperties.class)
 public class SaTokenConfigurer implements WebMvcConfigurer {
 
-    /** 默认不需要登录校验的路径 */
+    /**
+     * 默认不需要登录校验的路径。
+     * <p>
+     * 这里只放"框架自身必须公开"的路径（登录入口、验证码、错误页）。业务模块哪些接口对外公开，
+     * 由项目自己通过 {@code la.security.interceptor.exclude-path-patterns} 决定。
+     * <p>
+     * 4.0 移除了原来的 {@code /oss/**}：它是 3.x 时代 la-common-oss 自带 OssController 的遗留
+     * （那个 Controller 早已删除），但 la-cms 的 UploadController 恰好挂在 /oss 下，
+     * 导致文件上传和对象存储直传凭证在所有下游项目里都变成了匿名可调用。
+     * 框架默认值不应该替业务模块决定什么是公开的。
+     */
     private static final List<String> DEFAULT_EXCLUDE_PATHS = Arrays.asList(
-            "/", "/code", "/auth/login", "/oss/**", "/error", "/favicon.ico"
+            "/", "/code", "/auth/login", "/error", "/favicon.ico"
     );
 
     @Autowired

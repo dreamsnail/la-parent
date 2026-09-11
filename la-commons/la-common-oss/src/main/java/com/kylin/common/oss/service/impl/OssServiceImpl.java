@@ -34,6 +34,12 @@ public class OssServiceImpl implements OssService {
   /** 默认过期时间：30分钟 */
   private static final long DEFAULT_EXPIRE_TIME = 30 * 60;
 
+  /** 直传凭证允许的最大文件大小上限：100MB */
+  private static final long MAX_ALLOWED_FILE_SIZE = 100L * 1024 * 1024;
+
+  /** 直传凭证允许的最长有效期：2 小时 */
+  private static final long MAX_ALLOWED_EXPIRE_TIME = 2 * 60 * 60;
+
   @Override
   public String upload(MultipartFile file, FileType fileType, PathStrategy pathStrategy) {
     try {
@@ -75,9 +81,10 @@ public class OssServiceImpl implements OssService {
 
   @Override
   public Map<String, Object> getDirectUploadPolicy(FileType fileType, Long maxFileSize, Long expireTime) {
-    // 参数默认值处理
-    long actualMaxFileSize = maxFileSize != null ? maxFileSize : DEFAULT_MAX_FILE_SIZE;
-    long actualExpireTime = expireTime != null ? expireTime : DEFAULT_EXPIRE_TIME;
+    // 参数默认值处理。maxFileSize/expireTime 一般来自客户端请求，必须在服务端收敛到上限内，
+    // 否则调用方可以给自己签一张"超大文件 + 超长有效期"的直传凭证。
+    long actualMaxFileSize = clamp(maxFileSize, DEFAULT_MAX_FILE_SIZE, MAX_ALLOWED_FILE_SIZE);
+    long actualExpireTime = clamp(expireTime, DEFAULT_EXPIRE_TIME, MAX_ALLOWED_EXPIRE_TIME);
 
     try {
       BaseHandle handle = getHandle();
@@ -107,6 +114,21 @@ public class OssServiceImpl implements OssService {
     return handle.formatFileKey(fileUrl);
   }
 
+
+  /**
+   * 取值收敛：为空时用默认值，超过上限时收敛到上限，非正数视为非法同样退回默认值。
+   *
+   * @param value        调用方传入的值，可为 null
+   * @param defaultValue 默认值
+   * @param maxValue     允许的上限
+   * @return 收敛后的取值
+   */
+  private long clamp(Long value, long defaultValue, long maxValue) {
+    if (value == null || value <= 0) {
+      return defaultValue;
+    }
+    return Math.min(value, maxValue);
+  }
 
   /**
    * 获取对应的处理器
