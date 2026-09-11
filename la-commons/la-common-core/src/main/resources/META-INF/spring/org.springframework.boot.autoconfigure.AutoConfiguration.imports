@@ -6,3 +6,4 @@ com.kylin.common.core.config.WebConfig
 com.kylin.common.core.config.SaTokenConfigurer
 com.kylin.common.core.exception.ExceptionHandlerAdvice
 com.kylin.common.core.annotation.aspect.RsaAspect
+com.kylin.common.core.config.DataBinderSecurityAdvice

@@ -71,12 +71,15 @@ public abstract class DataEntity<T extends DataEntity<?>> extends Model<T> {
      */
     @Getter
     @TableField(exist =  false)
-    @JSONField(serialize=false)
+    @JSONField(serialize = false, deserialize = false)
     @ApiModelProperty(hidden = true)
     public QueryWrapper<T> queryWrapper = new QueryWrapper<>();
 
-    /** sql 过滤条件 */
-    @JSONField(serialize = false)
+    /**
+     * sql 过滤条件，会被原样拼进 WHERE 子句，只能由服务端代码设置。
+     * 禁止从请求绑定：查询参数由 DataBinderSecurityAdvice 挡住，JSON 请求体由 deserialize = false 挡住。
+     */
+    @JSONField(serialize = false, deserialize = false)
     @TableField(exist =  false )
     @ApiModelProperty(hidden = true)
     private String sqlFilter;
