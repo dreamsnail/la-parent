@@ -125,12 +125,22 @@ public class RedisService {
      */
     public <T> long setCacheList(final String key, final List<T> dataList)
     {
+        // Redis 的 rightPushAll 不接受空集合，直接调会抛
+        // IllegalArgumentException: Values must not be 'null' or empty。
+        // "没有数据"是业务上完全正常的情况（比如广告位一条都没配），
+        // 不该让每个调用方都自己记得先判空，这里统一挡掉。
+        if (dataList == null || dataList.isEmpty()) {
+            return 0;
+        }
         Long count = redisTemplate.opsForList().rightPushAll(key, dataList);
         return count == null ? 0 : count;
     }
 
     public long setDataObjectList(final String key, final List<Object> dataList)
     {
+        if (dataList == null || dataList.isEmpty()) {
+            return 0;
+        }
         Long count = redisTemplate.opsForList().rightPushAll(key, dataList);
         return count == null ? 0 : count;
     }
