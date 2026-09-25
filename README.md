@@ -751,19 +751,7 @@ la:
 固化成所有项目的默认值，尤其避免分发已知弱密码的演示账号），
 但"全新项目怎么拿到第一个可登录账号"还没有自动化方案。
 
-### 10.2 前端 phantom dependency
-
-`la-admin-ui` 有 5 个包被源码 import 但没在 `package.json` 里声明：
-`@iconify/utils`、`@unocss/core`、`@wangeditor/editor`、`@vue/runtime-core`、`axios`。
-
-后果：`pnpm typecheck` 恒定报 6 个错，而仓库的 pre-commit 钩子正是
-`pnpm typecheck && pnpm lint-staged` —— **这个钩子目前对任何人、任何改动都过不去**。
-其中 `@iconify/utils` 还会导致 `pnpm dev` 直接起不来。
-
-其中 `@wangeditor/editor` 需要先做版本决策：项目 `dependencies` 里装的是旧的
-`wangeditor@4.7.15`，但代码 import 的是 v5 的 `@wangeditor/editor`。
-
-### 10.3 其他遗留
+### 10.2 其他遗留
 
 - **ES 索引生命周期管理未做**：SkyWalking 的 ES 索引目前没有按天/周滚动 + 自动过期策略，
   长期运行需要评估存储容量并自己配 ILM。
